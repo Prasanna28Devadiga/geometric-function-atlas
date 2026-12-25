@@ -57,6 +57,7 @@ Use the Python package for calculations on your own machine. Use the
 papers, open problems, and interactive labs.
 
 - [Install the package](getting-started.md#install)
+- [Paste a starter prompt into an AI assistant](starter-prompts.md)
 - [Choose a research question](workflows/README.md)
 - [Read the provenance policy](PROVENANCE.md)
 - [Open the source repository](https://github.com/Prasanna28Devadiga/geometric-function-atlas)

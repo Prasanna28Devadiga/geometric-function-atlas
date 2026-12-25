@@ -33,6 +33,38 @@ they do not require a preinstalled Python. The
 [getting-started guide](https://prasanna28devadiga.github.io/geometric-function-atlas/getting-started/)
 walks through the first calculations.
 
+### Or ask an assistant to install it
+
+Paste this into a coding agent such as Claude Code, Codex or Cursor:
+
+```text
+Install the Python package geometric-function-atlas from PyPI and check that
+it works. It provides a command called gfa for geometric function theory.
+
+1. Create a virtual environment here, in a folder called gfa-env, with Python
+   3.10 or newer. Do not install anything into my system Python.
+2. In that environment, run:
+   python -m pip install geometric-function-atlas
+3. In that environment, run these and show me what they print:
+   gfa --version
+   gfa walkthrough
+   gfa fekete-szego exponential --mu 0
+
+The last command should print "value_exact: 3/4". It means that every
+normalized f with z f'(z)/f(z) subordinate to e^z satisfies |a3| <= 3/4.
+
+If a step fails, show me the error and ask before trying another way. If there
+is no suitable Python, offer me the installer described at
+https://prasanna28devadiga.github.io/geometric-function-atlas/getting-started/#install
+
+Report only what the commands print, not results from memory. Finish with the
+exact command I should type to use gfa in a new terminal.
+```
+
+The [starter prompts](https://prasanna28devadiga.github.io/geometric-function-atlas/starter-prompts/)
+also cover installing with a chat assistant such as ChatGPT, looking up a known
+bound with its source, and checking a claim or an inclusion radius.
+
 ## What you can do
 
 Every operation represented in the package's parity table has a local command
