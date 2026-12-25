@@ -1,0 +1,106 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://geometric-function-atlas.org/schema/sharp-bound-1.json",
+  "title": "Computed coefficient maximum (distinct from result.schema.json)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "result_type", "canonical_inputs", "value", "extremal", "claim", "method", "evidence_status", "certified", "proof_basis", "assumptions", "sampled_check", "verification", "source_references", "provenance", "literature_status", "novelty_claim", "package_version", "failure_state"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "result_type": {"const": "sharp_coefficient_bound"},
+    "canonical_inputs": {
+      "type": "object", "additionalProperties": false,
+      "required": ["generator", "phi_coefficients", "family", "family_equation", "alpha", "functional", "terms", "weight"],
+      "properties": {
+        "generator": {"type": "string", "minLength": 1},
+        "phi_coefficients": {"type": "array", "minItems": 3, "maxItems": 3, "items": {"type": "string", "minLength": 1}},
+        "family": {"enum": ["starlike", "convex", "bounded_turning", "linear"]},
+        "family_equation": {"type": "string", "minLength": 1},
+        "alpha": {"anyOf": [{"type": "null"}, {"$ref": "#/$defs/rational"}]},
+        "functional": {"enum": ["custom", "a3", "a4", "zalcman_a2a3_a4", "hankel2_2", "inv_a3", "inv_a4", "inv_hankel2_2", "log_gamma2", "log_gamma3", "log_hankel2_1", "inv_log_gamma2", "inv_log_gamma3", "inv_log_hankel2_1"]},
+        "terms": {
+          "type": "object", "minProperties": 1,
+          "propertyNames": {"enum": ["a3", "a2**2", "a4", "a2*a3", "a2**3", "a2*a4", "a3**2", "a2**2*a3", "a2**4"]},
+          "additionalProperties": {"$ref": "#/$defs/rational"}
+        },
+        "weight": {"enum": [2, 3, 4]}
+      },
+      "if": {"properties": {"family": {"const": "linear"}}},
+      "then": {"properties": {"alpha": {"type": "string"}}},
+      "else": {"properties": {"alpha": {"type": "null"}}}
+    },
+    "value": {"$ref": "#/$defs/algebraic"},
+    "extremal": {
+      "type": "object", "additionalProperties": false,
+      "required": ["stratum", "c1", "zeta_kind", "zeta", "eta"],
+      "properties": {
+        "stratum": {"enum": ["boundary_plus", "boundary_minus", "interior_plus", "interior_minus", "boundary_complex"]},
+        "c1": {"$ref": "#/$defs/algebraic"},
+        "zeta_kind": {"enum": ["real", "unimodular_with_real_part"]},
+        "zeta": {"$ref": "#/$defs/algebraic"},
+        "eta": {"enum": [-1, 0, 1]}
+      }
+    },
+    "claim": {
+      "anyOf": [
+        {"type": "null"},
+        {
+          "type": "object", "additionalProperties": false,
+          "required": ["claimed", "verdict"],
+          "properties": {
+            "claimed": {"type": "string", "minLength": 1},
+            "verdict": {"enum": ["equals_computed_maximum", "above_computed_maximum", "below_computed_maximum"]}
+          }
+        }
+      ]
+    },
+    "method": {"const": "schur_strata_exact_critical_values"},
+    "evidence_status": {"enum": ["exact_candidate_maximality_not_certified", "unresolved"]},
+    "certified": {"const": false},
+    "proof_basis": {
+      "type": "array", "minItems": 4,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["step", "status"],
+        "properties": {
+          "step": {"type": "string", "minLength": 1},
+          "status": {"enum": ["assumed", "cited", "written_argument", "checked_exactly"]}
+        }
+      },
+      "contains": {"properties": {"status": {"enum": ["assumed", "cited", "written_argument"]}}}
+    },
+    "assumptions": {"type": "array", "minItems": 3, "items": {"type": "string", "minLength": 1}},
+    "sampled_check": {
+      "type": "object", "additionalProperties": false,
+      "required": ["points", "maximum_observed", "is_proof"],
+      "properties": {
+        "points": {"type": "integer", "minimum": 1},
+        "maximum_observed": {"type": "string", "minLength": 1},
+        "is_proof": {"const": false}
+      }
+    },
+    "verification": {"type": "object", "required": ["success", "checks"]},
+    "source_references": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}},
+    "provenance": {"enum": ["built_in", "caller_supplied"]},
+    "literature_status": {"const": "not_assessed"},
+    "novelty_claim": {"const": false},
+    "package_version": {"type": "string", "minLength": 1},
+    "failure_state": {"enum": [null, "unresolved"]}
+  },
+  "$defs": {
+    "rational": {"type": "string", "pattern": "^-?[0-9]+(/[0-9]+)?$"},
+    "algebraic": {
+      "type": "object", "additionalProperties": false,
+      "required": ["exact", "minimal_polynomial", "isolating_interval", "decimal"],
+      "properties": {
+        "exact": {"type": "string", "minLength": 1},
+        "minimal_polynomial": {"type": "array", "minItems": 2, "items": {"type": "integer"}},
+        "isolating_interval": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"$ref": "#/$defs/rational"}},
+        "decimal": {"type": "string", "minLength": 1}
+      }
+    }
+  },
+  "if": {"properties": {"evidence_status": {"const": "unresolved"}}},
+  "then": {"properties": {"failure_state": {"const": "unresolved"}}},
+  "else": {"properties": {"failure_state": {"type": "null"}}}
+}

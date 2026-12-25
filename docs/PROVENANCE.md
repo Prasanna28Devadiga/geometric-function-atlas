@@ -165,6 +165,40 @@ Source application: arXiv:2606.20861v1 p2. This unreleased API does not certify
 the universal convolution-duality theorem, continuum membership, a radius or
 a whole paper. Scalar quartic isolations and numerical rcc remain distinct.
 
+## Exact maxima of functionals of a2, a3, a4
+
+The low-level transforms above map one supplied jet to another.
+`sharp_coefficient_bound` instead maximises over the whole class. Its status is
+`exact_candidate_maximality_not_certified`, with `certified: false`:
+
+- assumed: phi is analytic in the whole open unit disk (not checked);
+- cited: Schur's theorem that the parametrisation is onto the coefficient body;
+- written argument, not machine-checked: the finite stratification in the module
+  docstring, which places the maximum among the listed points;
+- checked exactly: the reported parameters lie in the closed domain and attain
+  the reported value. This replay does not use the optimiser's strata.
+
+Neither Ma-Minda admissibility nor univalence is certified.
+
+Test anchors that do not share the optimiser's algebra: the Prokhorov-Szynal
+closed form at weight three; the Choi-Kim-Sugawa disk lemma at weight four on
+seeded rationals; `fekete_szego` at weight two; the rational Schur member
+solvers; twelve classical half-plane constants; and direct complex evaluation of
+reported extremal members. The seeded comparison and the per-record grid are
+sampled checks and are labelled as such.
+
+Cited formulas used as further anchors, with versions read on 2026-12-25 and PDF
+SHA-256 prefixes: arXiv:2306.15467v1 (6ac42a57), 2603.15659v1 (5b361575),
+2605.19614v1 (7f34e5c2), 2605.29026v4 (ab83b9af) and 2606.10186v4 (fe16a8c2).
+Locators and parameters are listed in
+[exact maxima](workflows/sharp-functionals.md). Agreement at finitely many
+parameters tests this package; it is not a review of those papers, and
+`literature_status` stays `not_assessed`.
+
+The computed values equal the recorded candidates of the twelve
+`open_problems("enclosure")` rows. The versioned artifact is not rewritten and
+the rows keep their own evidence status.
+
 ## Evidence statuses
 
 The package will use explicit, non-overlapping statuses:
@@ -172,6 +206,7 @@ The package will use explicit, non-overlapping statuses:
 - `screened`: numerical evidence only;
 - `certified_enclosure`: a machine-checkable interval containing the sharp value;
 - `proven_exact_under_declared_assumptions`: exact theorem or certificate with stated assumptions;
+- `exact_candidate_maximality_not_certified`: an exact value replayed as attained, whose maximality rests on a cited theorem and a written argument;
 - `disproven`: certified counterexample or contradiction to the computational proposition;
 - `unresolved`: no conclusive computation.
 

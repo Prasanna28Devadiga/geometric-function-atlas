@@ -21,6 +21,18 @@ All notable changes to Geometric Function Atlas are recorded here.
   The radius example distinguishes the written proof from the steps the
   software checks. A passing replay does not establish every analytic step.
 
+### Added
+
+- `sharp_coefficient_bound`, `list_sharp_functionals`,
+  `validate_sharp_bound_payload`, and the `gfa sharp-bound` and
+  `gfa sharp-functionals` commands: exact-arithmetic maxima of rational
+  weight-2, -3 and -4 functionals of a2..a4 over starlike, convex,
+  bounded-turning and linear subordination classes, with an exactly replayed
+  attaining member, comparison with a supplied constant, and a closed
+  `sharp-bound.schema.json` record. Maximality rests on a cited theorem and a
+  written argument, and `phi` is assumed analytic in the unit disk, so records
+  say `certified: false`. Real algebraic B1..B3 only.
+
 ## 0.7.0 — 2026-11-09
 
 ### Added

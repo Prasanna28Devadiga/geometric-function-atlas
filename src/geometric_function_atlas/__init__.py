@@ -121,6 +121,12 @@ from .radii import (
     verify_radius_certificate,
 )
 from .records import RecordError, build_screen_record, validate_screen_record
+from .sharp_functionals import (
+    SharpBoundResult,
+    list_sharp_functionals,
+    sharp_coefficient_bound,
+    validate_sharp_bound_payload,
+)
 from .snapshot import (
     Application,
     Counterexample,
@@ -198,6 +204,7 @@ __all__ = [
     "RecordError",
     "RegistrySnapshot",
     "SearchResult",
+    "SharpBoundResult",
     "SnapshotError",
     "SnapshotInfo",
     "SnapshotIntegrityError",
@@ -245,6 +252,7 @@ __all__ = [
     "list_proofs",
     "list_radii",
     "list_screen_classes",
+    "list_sharp_functionals",
     "logarithmic_coefficients",
     "mixed_derivative_coefficients",
     "open_problems",
@@ -265,11 +273,13 @@ __all__ = [
     "ruscheweyh_coefficients",
     "schippers_origin",
     "schwarzian_derivative_origin",
+    "sharp_coefficient_bound",
     "snapshot_info",
     "snapshot_payload",
     "snapshot_verify",
     "taylor_coefficients",
     "validate_screen_record",
+    "validate_sharp_bound_payload",
     "validate_snapshot_payload",
     "verify_certificate",
     "verify_counterexample",

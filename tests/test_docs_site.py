@@ -29,12 +29,13 @@ RETIRED_WORKFLOW_PAGES = (
     "workflows/collaborator_bundle.md",
     "workflows/catalogue.md",
 )
-ADVANCED_REFERENCE_PAGES = ("reference/alexander-transform.md",)
+ADVANCED_REFERENCE_PAGES = ("reference/alexander-transform.md", "workflows/sharp-functionals.md")
 REFERENCE_PAGES = {
     "reference/generators-and-coefficients.md": (
         "geometric_function_atlas.catalog",
         "geometric_function_atlas.coefficients",
         "geometric_function_atlas.fekete_szego",
+        "geometric_function_atlas.sharp_functionals",
     ),
     "reference/classes.md": ("geometric_function_atlas.classes",),
     "reference/verification.md": ("geometric_function_atlas.verify",),

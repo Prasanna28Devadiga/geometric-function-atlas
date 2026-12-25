@@ -102,6 +102,7 @@ nav:
       - Command reference: reference/commands.md
       - Generators and coefficients: reference/generators-and-coefficients.md
       - Exact coefficient transforms: reference/coefficient-transforms.md
+      - Exact maxima of a₂–a₄ functionals: workflows/sharp-functionals.md
       - Classes and extremals: reference/classes.md
       - Function verification: reference/verification.md
       - Counterexamples: reference/counterexamples.md
