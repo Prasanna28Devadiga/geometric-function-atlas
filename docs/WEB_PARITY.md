@@ -5,6 +5,9 @@ Each capability represented in this table has one short `gfa` command and a
 Python function backed by the same implementation. Browser-only panels and a
 separate GUI are out of scope.
 
+The table uses the grouped CLI in this checkout. See the
+[command reference](reference/commands.md) for the published 0.7.0 spellings.
+
 | Website capability | Local package interface | State |
 |---|---|---|
 | Browse generators and classes | `gfa generators`, `gfa class list`, `gfa class catalog`, `gfa class NAME` | **available** |

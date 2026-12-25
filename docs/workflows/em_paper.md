@@ -7,17 +7,19 @@ and the contact classification in Section 6 (Table 4).
 
 ## Before you start
 
-Install `gfa` as described in [Getting started](../getting-started.md#install).
-The scripts live in the source repository; set up a checkout as described in
+The scripts use the grouped CLI in the source repository. Set up a checkout as described in
 [Before you run an example](README.md#before-you-run-an-example) and run the
-commands below from its root directory.
+commands below from its root directory. The [installers](../getting-started.md#install)
+provide the published 0.7.0 wheel, which uses [earlier command names](../reference/commands.md#which-spelling-should-i-use).
 
 The radius values and contact points used in the paper come from the package's
 stored snapshot. `gfa radius <source> <target>` shows a single directed radius,
 and `gfa radius list --json` lists all of them. The two counting scripts read that
 list by calling `gfa` themselves. Contact classification also runs
 `gfa class catalog --json`. Run the scripts with `uv run` in the checkout to
-use its CLI. Saved `radii.json` and `classes.json` can be supplied, but saved
+use its CLI. With the published 0.7.0 wheel, save `gfa radii --json` and
+`gfa artifact-classes --json` as `radii.json` and `classes.json` instead.
+You can pass these files to the scripts, but saved
 class keys/formulas must exactly match the installed catalog and are never
 parsed as executable expressions.
 

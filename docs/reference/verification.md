@@ -3,6 +3,48 @@
 Tiered verification for normalized analytic functions. Read each result's outcome,
 checks, and assumptions; numerical screens are not silently promoted to proofs.
 
+## Choose a check
+
+```python
+from geometric_function_atlas import verify_function
+
+# Screen: float grid evaluation of the starlikeness criterion.
+screen = verify_function([0.25], property="starlike", max_cost="screen")
+assert screen.outcome == "passes_screen"   # numerical screen, not a proof
+
+# Symbolic: exact arithmetic on a sufficient condition.
+# For a finite polynomial, sum(n*|a_n|) <= 1 proves starlikeness.
+proof = verify_function([0.1], property="starlike", max_cost="symbolic")
+assert proof.outcome == "proven"
+
+# Rigorous: symbolic checks plus certified interval evaluation at the
+# worst screened point.
+rigorous = verify_function([1.0], property="starlike", max_cost="rigorous")
+assert rigorous.outcome == "certified_violation"
+```
+
+`verify_function` accepts either `coefficients` (`[a2, a3, ...]` for
+`f(z) = z + a2*z**2 + ...`) or a preconstructed SymPy `closed_form` expression.
+Supported properties: `starlike`, `convex`, `univalent`, `becker_univalent`,
+`nehari_univalent`. Univalence has no pointwise screen; use the symbolic tier
+or the Becker/Nehari criteria. Convexity proofs require the Alexander sum
+`sum(n²|a_n|) <= 1`, not merely the C01 starlikeness sum `sum(n|a_n|) <= 1`.
+For `becker_univalent` and `nehari_univalent`, a symbolic `proven` result is
+**univalence via C01**, not a proof of the named Becker/Nehari criterion;
+an interval-certified `certified_violation` disproves only that sufficient
+criterion, **not univalence**. A screen is never a proof. An unknown Taylor
+tail (`truncation=True` or a nonpolynomial `closed_form`) cannot transfer a
+point interval or partial-sum proof to the full function. Closed-form symbolic
+proofs use the original SymPy coefficients, not their binary64 grid approximations;
+point intervals on rounded coefficients remain non-certifying.
+
+For the [command line](commands.md#function-verification-and-counterexamples),
+use `--truncation` if higher coefficients are unknown. Failure of a sufficient
+condition does not disprove the property. See [counterexamples](counterexamples.md)
+to check a proposed violation at a point.
+
+## Verification records
+
 `gfa verify --json` and `verify_function(...).to_dict()` emit a closed analysis
 record whose JSON shape and tier constraints are checked by the packaged
 `schema/verify-result.schema.json` (load with

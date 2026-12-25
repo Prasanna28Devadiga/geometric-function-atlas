@@ -86,15 +86,15 @@ def test_crypto_website_leaderboard_scope_is_explicit() -> None:
 
 
 def test_radius_recompute_audit_and_identify_cli_paths_are_bounded() -> None:
-    recompute = run_cli("radius-recompute", "sine", "sigmoid", "--json")
+    recompute = run_cli("radius", "recompute", "sine", "sigmoid", "--json")
     assert recompute.returncode == 0, recompute.stdout
     assert json.loads(recompute.stdout)["status"] == "proven"
 
-    audit = run_cli("radius-audit", "sine", "sigmoid", "--json")
+    audit = run_cli("radius", "audit", "sine", "sigmoid", "--json")
     assert audit.returncode == 0, audit.stdout
     assert json.loads(audit.stdout)["attainment_verified"] is True
 
-    identify = run_cli("radius-identify", "--value", "asin((E-1)/(E+1))", "--json")
+    identify = run_cli("radius", "identify", "--value", "asin((E-1)/(E+1))", "--json")
     assert identify.returncode == 0, identify.stdout
     assert json.loads(identify.stdout)[0]["canonical_inputs"] == {
         "inner": "sine",
@@ -102,7 +102,8 @@ def test_radius_recompute_audit_and_identify_cli_paths_are_bounded() -> None:
     }
 
     identify_numeric = run_cli(
-        "radius-identify",
+        "radius",
+        "identify",
         "--value",
         "0.4803810791337",
         "--tolerance",
@@ -114,7 +115,7 @@ def test_radius_recompute_audit_and_identify_cli_paths_are_bounded() -> None:
 
 
 def test_radius_attainment_cli_path_replays_reviewed_contact_chain() -> None:
-    completed = run_cli("radius-attainment", "sine", "sigmoid", "--json")
+    completed = run_cli("radius", "attainment", "sine", "sigmoid", "--json")
 
     assert completed.returncode == 0, completed.stdout
     payload = json.loads(completed.stdout)
@@ -180,7 +181,7 @@ def test_broken_pipe_on_stdout_exits_quietly_with_io_code(
 
 
 def test_classes_command_lists_class_catalog() -> None:
-    completed = run_cli("classes", "--json")
+    completed = run_cli("class", "list", "--json")
 
     assert completed.returncode == 0, completed.stderr
     payload = json.loads(completed.stdout)
@@ -190,7 +191,7 @@ def test_classes_command_lists_class_catalog() -> None:
 
 
 def test_class_check_command_reports_admissibility() -> None:
-    completed = run_cli("class-check", "exponential", "--json")
+    completed = run_cli("class", "check", "exponential", "--json")
 
     assert completed.returncode == 0, completed.stderr
     payload = json.loads(completed.stdout)
@@ -201,7 +202,7 @@ def test_class_check_command_reports_admissibility() -> None:
 
 def test_class_member_command_screens_membership() -> None:
     completed = run_cli(
-        "class-member", "exponential", "--coefficients", "0.25,0.1", "--json"
+        "class", "member", "exponential", "--coefficients", "0.25,0.1", "--json"
     )
 
     assert completed.returncode == 0, completed.stderr

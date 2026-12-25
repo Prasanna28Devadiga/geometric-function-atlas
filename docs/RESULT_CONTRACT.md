@@ -89,15 +89,16 @@ CLI commands preserve the existing human-readable argparse errors. With
 `--json`, failures are emitted as a versioned JSON error record on stdout with
 no traceback and the stable code above. Without `--json`, a structured failure
 prints one concise explanation (status, direction, reason) plus a pointer to
-`--json` on stderr. Earlier spellings of the grouped [radius](reference/radii.md#command-line),
+`--json` on stderr. In this checkout, using a [renamed command](reference/commands.md#which-spelling-should-i-use)
+with its published 0.7.0 spelling under [radius](reference/radii.md#command-line),
 [class](reference/classes.md#command-line), and [registry](reference/snapshots.md#command-line)
-commands print a one-line migration notice on stderr, even with `--json`.
+prints a one-line migration notice on stderr, even with `--json`.
 Read JSON from stdout alone and use the exit code to determine success.
 
 Radius certificate replay has its own **closed** envelope, distinct from
 `result.schema.json` (which requires a verification report and an expression DAG
-that radius replay does not emit). Validate the complete `gfa
-radius verify SOURCE TARGET --json` stdout, including nonzero-exit
+that radius replay does not emit). Validate the complete stdout of
+`gfa radius verify SOURCE TARGET --json`, including nonzero-exit
 JSON, against the packaged
 `geometric_function_atlas/schema/radius-replay.schema.json` using JSON Schema
 Draft 2020-12. With the `test` extra installed, an exact validator call is:
@@ -121,7 +122,9 @@ expression and step keys, status/method/failure combinations, and `certified`
 versus `global_containment_check`. `bounded_chain_replayed` means the eight
 fixture lanes passed their bounded package checks (some inequality steps are
 recorded analytic premises), **not** that every global theorem was formally
-proved by software. The two paper-symbolic routes have
+proved by software. For example, the [sine-to-sigmoid replay](reference/radii.md#command-line)
+assumes the composition and the angular estimate even though the report
+lists those steps as passing. The two paper-symbolic routes have
 `symbolic_replay_only`, `certified: false`, `not_mechanized`; nine other written
 paper lanes are `not_replayable`, also `not_mechanized`. No written-paper label
 is upgraded by schema validation.
