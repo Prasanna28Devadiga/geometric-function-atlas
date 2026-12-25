@@ -37,6 +37,13 @@ def _assert_common(names: list[str], *, archive: Path) -> None:
     assert "geometric_function_atlas/schema/result.schema.json" in joined, (
         f"{archive.name} is missing the result schema"
     )
+    assert "geometric_function_atlas/schema/sharp-bound.schema.json" in joined, (
+        f"{archive.name} is missing the sharp-bound schema"
+    )
+    for module in ("algebraic", "sharp_functionals", "sharp_replay"):
+        assert f"geometric_function_atlas/{module}.py" in joined, (
+            f"{archive.name} is missing the {module} module"
+        )
     assert "geometric_function_atlas/schema/error.schema.json" in joined, (
         f"{archive.name} is missing the error schema"
     )
@@ -91,6 +98,7 @@ def check_sdist(archive: Path) -> None:
     assert any(name.endswith("/scripts/check_uv_tool_install.py") for name in names)
     assert any(name.endswith("/.github/workflows/ci.yml") for name in names)
     assert any(name.endswith("/CHANGELOG.md") for name in names)
+    assert any(name.endswith("/docs/workflows/sharp-functionals.md") for name in names)
     assert any(name.endswith("/docs/assets/sine-domain.svg") for name in names)
     assert any(name.endswith("/docs/assets/polynomial.svg") for name in names)
     for workflow_file in (

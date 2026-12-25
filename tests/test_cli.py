@@ -142,7 +142,9 @@ def test_help_leads_with_common_tasks_and_groups_the_rest() -> None:
         "walkthrough", "coefficients", "fekete-szego", "radius", "verify",
         "find-counterexample", "plot",
     ]
-    for name in ("class", "registry", "proofs", "crypto-lab", "image-lab"):
+    for name in (
+        "class", "registry", "proofs", "crypto-lab", "image-lab", "sharp-bound", "sharp-functionals",
+    ):
         assert name in help_text
     for old in ("radius-recompute", "verify-radius-certificate", "class-check", "paper-facets"):
         assert old not in help_text

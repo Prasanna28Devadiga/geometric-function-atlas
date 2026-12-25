@@ -41,11 +41,25 @@ gfa fekete-szego exponential --mu 1/2
 | `gfa coeffs` | Alias for `coefficients` | `generator_series()` |
 | `gfa fekete-szego` | Compute the exact Ma–Minda Fekete–Szegő constant | `fekete_szego()` |
 | `gfa fs` | Alias for `fekete-szego` | `fekete_szego()` |
+| `gfa sharp-functionals` | List named functionals, weights and exact terms | `list_sharp_functionals()` |
+| `gfa sharp-bound` | Compute a candidate maximum and replay attainment | `sharp_coefficient_bound()` |
 
 Use an exact signed integer or fraction for `--mu`, for example `--mu=-1/2`.
 The command rejects decimal and scientific notation. A misspelled generator
 key can produce a spelling suggestion. See [generator examples](generators-and-coefficients.md)
 and [coefficient transforms](coefficient-transforms.md) for Python-only calculations.
+
+The two `sharp-` commands are **unreleased**. Check `gfa --help` for them;
+the published 0.7.0 wheel does not include them.
+
+```bash
+gfa sharp-functionals
+gfa sharp-bound starlike --family convex --functional log_hankel2_1 --claimed 1/33 --json
+```
+
+Here `starlike` names the generator and `convex` selects the equation. The
+reported member attains `1/33`. The exact replay checks attainment, not global
+maximality, so `certified` is `false`. See [supported functionals and assumptions](../workflows/sharp-functionals.md).
 
 ## Classes and plots
 

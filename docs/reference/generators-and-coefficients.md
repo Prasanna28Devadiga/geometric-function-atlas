@@ -1,7 +1,6 @@
-# Generators, coefficients, and Fekete–Szegő functionals
+# Generators, coefficients, and sharp functionals
 
-Exact catalog lookup, generator-series expansion, Taylor coefficients, and the
-low-order Fekete–Szegő functional.
+Look up a generator, expand its Taylor series, or compute a coefficient bound.
 
 ## Use the Python API
 
@@ -65,6 +64,28 @@ this gives the sharp bound for $|a_3|$. See the
 For other operations, see the [exact coefficient transforms](coefficient-transforms.md),
 [classes and extremals](classes.md) or [command and Python index](commands.md).
 
+## Functionals of a₂, a₃ and a₄ (unreleased)
+
+`list_sharp_functionals()` gives the named polynomials. For example, with
+the half-plane generator and the convex equation, compute the modulus of
+the logarithmic Hankel determinant and replay the result:
+
+```python
+from geometric_function_atlas import sharp_coefficient_bound, validate_sharp_bound_payload
+
+result = sharp_coefficient_bound(
+    "starlike", "log_hankel2_1", family="convex", claimed="1/33"
+)
+assert str(result.value) == "1/33"
+assert result.claim.verdict == "equals_computed_maximum"
+assert result.certified is False
+validate_sharp_bound_payload(result.to_dict())
+```
+
+The replay checks the attaining parameters and value exactly. It assumes
+the generator is analytic on the open unit disk and does not certify the
+global maximum. See [the class equations and proof limits](../workflows/sharp-functionals.md).
+
 ::: geometric_function_atlas.catalog
     options:
       members_order: source
@@ -78,6 +99,12 @@ For other operations, see the [exact coefficient transforms](coefficient-transfo
       show_source: false
 
 ::: geometric_function_atlas.fekete_szego
+    options:
+      members_order: source
+      show_root_heading: true
+      show_source: false
+
+::: geometric_function_atlas.sharp_functionals
     options:
       members_order: source
       show_root_heading: true
