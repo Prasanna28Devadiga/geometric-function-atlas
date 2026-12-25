@@ -130,6 +130,24 @@ def test_plot_command_supports_advanced_supplied_coefficients(tmp_path) -> None:
     assert output.is_file()
 
 
+def test_help_leads_with_common_tasks_and_groups_the_rest() -> None:
+    completed = run_cli("--help")
+
+    assert completed.returncode == 0, completed.stderr
+    assert completed.stderr == ""
+    help_text = completed.stdout
+    assert "{walkthrough," not in help_text
+    first = [line.split()[0] for line in help_text.splitlines() if line.startswith("  ")]
+    assert first[:7] == [
+        "walkthrough", "coefficients", "fekete-szego", "radius", "verify",
+        "find-counterexample", "plot",
+    ]
+    for name in ("class", "registry", "proofs", "crypto-lab", "image-lab"):
+        assert name in help_text
+    for old in ("radius-recompute", "verify-radius-certificate", "class-check", "paper-facets"):
+        assert old not in help_text
+
+
 def test_version_command_is_an_installation_smoke_check() -> None:
     completed = run_cli("--version")
 
@@ -156,6 +174,7 @@ def test_walkthrough_is_a_concise_verified_first_run() -> None:
     assert "sine -> sigmoid" in completed.stdout
     assert "directed radius means" in completed.stdout
     assert "certificate: PROVEN" in completed.stdout
+    assert "gfa radius verify sine sigmoid" in completed.stdout
     assert "does not establish novelty" in completed.stdout
     assert "schema_version:" not in completed.stdout
     assert "exact_expression_dag:" not in completed.stdout
@@ -275,7 +294,7 @@ def test_verify_radius_certificate_command_uses_fail_closed_exit_codes() -> None
 
 
 def test_radius_recompute_reports_unavailable_replay_in_human_and_json_modes() -> None:
-    human = run_cli("radius-recompute", "exponential", "sine")
+    human = run_cli("radius", "recompute", "exponential", "sine")
 
     assert human.returncode == 3
     assert human.stdout == ""
@@ -284,7 +303,7 @@ def test_radius_recompute_reports_unavailable_replay_in_human_and_json_modes() -
     assert "certificate" in human.stderr
     assert "--json" in human.stderr
 
-    machine = run_cli("radius-recompute", "exponential", "sine", "--json")
+    machine = run_cli("radius", "recompute", "exponential", "sine", "--json")
 
     assert machine.returncode == 3
     assert machine.stderr == ""

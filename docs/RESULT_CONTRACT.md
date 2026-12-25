@@ -89,12 +89,15 @@ CLI commands preserve the existing human-readable argparse errors. With
 `--json`, failures are emitted as a versioned JSON error record on stdout with
 no traceback and the stable code above. Without `--json`, a structured failure
 prints one concise explanation (status, direction, reason) plus a pointer to
-`--json` on stderr.
+`--json` on stderr. Earlier spellings of the grouped [radius](reference/radii.md#command-line),
+[class](reference/classes.md#command-line), and [registry](reference/snapshots.md#command-line)
+commands print a one-line migration notice on stderr, even with `--json`.
+Read JSON from stdout alone and use the exit code to determine success.
 
 Radius certificate replay has its own **closed** envelope, distinct from
 `result.schema.json` (which requires a verification report and an expression DAG
 that radius replay does not emit). Validate the complete `gfa
-verify-radius-certificate SOURCE TARGET --json` stdout, including nonzero-exit
+radius verify SOURCE TARGET --json` stdout, including nonzero-exit
 JSON, against the packaged
 `geometric_function_atlas/schema/radius-replay.schema.json` using JSON Schema
 Draft 2020-12. With the `test` extra installed, an exact validator call is:

@@ -14,14 +14,15 @@ commands below from its root directory.
 
 The radius values and contact points used in the paper come from the package's
 stored snapshot. `gfa radius <source> <target>` shows a single directed radius,
-and `gfa radii --json` lists all of them. The two counting scripts read that
-list by calling `gfa` themselves; contact classification also uses the installed
-class catalog. Saved `radii.json` and `classes.json` can be supplied, but saved
+and `gfa radius list --json` lists all of them. The two counting scripts read that
+list by calling `gfa` themselves. Contact classification also runs
+`gfa class catalog --json`. Run the scripts with `uv run` in the checkout to
+use its CLI. Saved `radii.json` and `classes.json` can be supplied, but saved
 class keys/formulas must exactly match the installed catalog and are never
 parsed as executable expressions.
 
 Of the 19 manuscript written-proof lanes, **eight** have bounded certificate
-replay via `gfa verify-radius-certificate <source> <target>` (for example,
+replay via `gfa radius verify <source> <target>` (for example,
 `sine -> sigmoid`); **two** reciprocal lanes have symbolic-identity-only replay
 (`certified: false`, global containment not mechanized); the remaining **nine**
 have no local replay. A written paper proof, a stored radius, and a successful

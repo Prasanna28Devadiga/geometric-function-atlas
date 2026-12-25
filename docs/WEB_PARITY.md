@@ -7,8 +7,10 @@ separate GUI are out of scope.
 
 | Website capability | Local package interface | State |
 |---|---|---|
-| Browse/search function families | `gfa generators`, `gfa classes` | **available** |
-| Inspect facts, instances, evidence, and verification runs | `gfa verify`, `gfa class-check` | **available** |
+| Browse generators and classes | `gfa generators`, `gfa class list`, `gfa class catalog`, `gfa class NAME` | **available** |
+| Check admissibility and screen membership | `gfa class check`, `gfa class member` | **available** |
+| Browse or search function families | `gfa registry families`, `gfa registry search` | **available** |
+| Inspect facts, instances, evidence, and verification runs | `gfa registry facts`, `gfa registry family`, `gfa registry evidence`, `gfa registry runs` | **available** |
 | Re-check a supplied counterexample witness | `gfa verify-counterexample` | **available** |
 | Verify a function from a closed form or coefficients | `gfa verify` | **available** |
 | Search for a violation and certify it | `gfa find-counterexample` | **available** |
@@ -16,18 +18,20 @@ separate GUI are out of scope.
 | Reproduce Fekete–Szegő values and bounds | `gfa fekete-szego` | **available** |
 | Query other coefficient bounds and expansions | `gfa coefficient-bound`, `gfa expansion` | available |
 | Reproduce function-domain and coefficient plots | `gfa plot` | **available** |
-| Query, identify, audit, or bounded-recompute directed inclusion radii | `gfa radius`, `gfa radius-identify`, `gfa radius-audit`, `gfa radius-recompute`, `gfa radius-attainment` | available |
+| Query or identify directed inclusion radii | `gfa radius`, `gfa radius list`, `gfa radius identify` | available |
+| Check directed inclusion radii | `gfa radius audit`, `gfa radius recompute`, `gfa radius attainment`, `gfa radius verify` | available |
 | Re-run a stored proof or certificate | `gfa verify-certificate` | available |
-| Compare classes and hierarchy | `gfa compare` | **available** |
-| Inspect class application tags | `gfa applications` | available |
-| Inspect papers and reconciliation records | `gfa papers`, `gfa reconciliation` | available |
+| Compare classes and inspect the property hierarchy | `gfa compare`, `gfa registry hierarchy` | **available** |
+| Inspect applications and stored counterexamples | `gfa registry applications`, `gfa registry counterexamples` | available |
+| Resolve stored class names | `gfa registry aliases`, `gfa registry normalize-class` | available |
+| Inspect papers and reconciliation records | `gfa registry papers`, `gfa registry paper`, `gfa reconciliation` | available |
 | Export citation formats | `gfa citation` | **available** |
-| Query legacy functions, paper facets, and tags | `gfa function`, `gfa functions`, `gfa paper-facets`, `gfa tags` | **available** |
+| Query legacy functions, paper facets, and tags | `gfa registry function`, `gfa registry functions`, `gfa registry paper-facets`, `gfa registry tags` | **available** |
 | Export domain plots as SVG, PNG, or TikZ | `gfa plot domain ... --output ...` | **available** |
 | Replay the website's 435-row cryptography metric snapshot | `gfa crypto-lab leaderboard --scope website` | **available** (reported metrics only; no S-box payload) |
 | Reproduce the Image Lab's finite coefficient-derived filters and metrics | `gfa image-lab` | **available** (lab extra; no analytic or conformal-warp claim) |
 | Reproduce Cryptography Lab benchmark metrics | `gfa crypto-lab` | **available** (lab extra; no security claim) |
-| Report registry snapshot statistics | `gfa stats` | available |
+| Report registry snapshot statistics | `gfa registry stats` | available |
 
 ## Completion rule
 
@@ -41,7 +45,7 @@ A row is complete only when:
 
 The registry database remains a separately versioned snapshot. The package does
 not bundle it and does not currently publish a canonical snapshot URL. Users
-provide the database and matching manifest explicitly; `gfa snapshot install`
+provide the database and matching manifest explicitly; `gfa registry snapshot install`
 verifies hashes, populations, and SQLite integrity before installation, while
 paper facets can search citation metadata as well as claims and tags.
 

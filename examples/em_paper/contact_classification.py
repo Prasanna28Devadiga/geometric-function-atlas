@@ -3,8 +3,8 @@
 Reproduces the counts used in Section 6 (Table 4) of the Experimental
 Mathematics paper; it does not independently certify first contact or global
 containment. Input comes from the installed package's radius snapshot.
-With no arguments the script runs `gfa radii --json` and
-`gfa artifact-classes --json` itself; saved copies can be passed instead:
+With no arguments the script runs `gfa radius list --json` and
+`gfa class catalog --json` itself; saved copies can be passed instead:
 
     python examples/em_paper/contact_classification.py [radii.json classes.json]
 
@@ -42,8 +42,8 @@ ALIASES = {"janowski_A0_B-1"}
 
 
 def load(radii_path=None, classes_path=None):
-    radii = gfa_json(radii_path, "radii")
-    saved_rows = gfa_json(classes_path, "artifact-classes")["record"]["rows"]
+    radii = gfa_json(radii_path, "radius", "list")
+    saved_rows = gfa_json(classes_path, "class", "catalog")["record"]["rows"]
     authoritative = {row["key"]: row["phi_formula"] for row in list_classes()}
     if (len(saved_rows) != len(authoritative)
             or any(not isinstance(row, dict) or row.get("key") not in authoritative
@@ -159,8 +159,8 @@ def main(radii_path=None, classes_path=None):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("radii", nargs="?", help="saved `gfa radii --json` output (default: run gfa)")
+    parser.add_argument("radii", nargs="?", help="saved `gfa radius list --json` output (default: run gfa)")
     parser.add_argument("classes", nargs="?",
-                        help="saved `gfa artifact-classes --json` output (default: run gfa)")
+                        help="saved `gfa class catalog --json` output (default: run gfa)")
     args = parser.parse_args()
     main(args.radii, args.classes)

@@ -1,7 +1,7 @@
 """Reciprocal-pair statistics and Figure 1 (reciprocal_asymmetry.pdf) of the
 Experimental Mathematics paper.
 
-Input: `gfa radii --json` from the installed package's radius snapshot (run
+Input: `gfa radius list --json` from the installed package's radius snapshot (run
 automatically unless a saved copy is given with --radii). Counting rules
 follow the package's alias/self-pair accounting
 (data/radius_scope_2026_09_27.json): the alias class janowski_A0_B-1
@@ -25,13 +25,13 @@ from pathlib import Path
 from _gfa import gfa_json
 
 parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-parser.add_argument("--radii", help="saved `gfa radii --json` output (default: run gfa)")
+parser.add_argument("--radii", help="saved `gfa radius list --json` output (default: run gfa)")
 parser.add_argument("--output", type=Path,
                     default=Path(tempfile.gettempdir()) / "gfa-em-paper" / "reciprocal_asymmetry.pdf")
 args = parser.parse_args()
 
 ALIASES = {"janowski_A0_B-1"}
-radii = gfa_json(args.radii, "radii")
+radii = gfa_json(args.radii, "radius", "list")
 rows = {(r["inner"], r["target"]): r for r in radii
         if r["inner"] not in ALIASES and r["target"] not in ALIASES
         and r["status"] not in ("unidentified", "audit_required")}

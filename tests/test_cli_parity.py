@@ -419,12 +419,16 @@ def test_plot_command_supports_website_domain_export_formats(tmp_path: Path) -> 
 
 def test_cli_help_lists_complete_supported_commands_and_plot_formats() -> None:
     completed = run_cli("--help")
+    registry_help = run_cli("registry", "--help")
     plot_help = run_cli("plot", "--help")
 
     assert completed.returncode == 0
+    assert registry_help.returncode == 0
     assert plot_help.returncode == 0
-    for command in ("citation", "function", "functions", "paper-facets", "tags"):
-        assert command in completed.stdout
+    assert "citation" in completed.stdout
+    assert "registry" in completed.stdout
+    for command in ("snapshot", "function", "functions", "paper-facets", "tags"):
+        assert command in registry_help.stdout.split()
     assert ".png" in plot_help.stdout
     assert ".tikz" in plot_help.stdout
 

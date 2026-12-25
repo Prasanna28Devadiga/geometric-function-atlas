@@ -93,7 +93,7 @@ Status: shipped behind the `lab` extra (NumPy).
 Status: shipped as a user-supplied snapshot boundary. The registry database is
 not bundled in the wheel and this package does not currently publish a
 canonical snapshot URL. Users install a database plus matching manifest with
-`gfa snapshot install SOURCE DESTINATION --manifest MANIFEST`; the manifest
+`gfa registry snapshot install SOURCE DESTINATION --manifest MANIFEST`; the manifest
 records hashes, populations, and an optional HTTPS `source_url`. Snapshot
 selection and integrity checks are local and fail closed. Typed verdicts
 (known general, specific known, candidate improvement, contradiction, no

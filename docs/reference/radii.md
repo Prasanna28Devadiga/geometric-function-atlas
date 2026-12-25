@@ -3,6 +3,36 @@
 Browse immutable directed-radius records, inspect provenance, recompute supported
 values, and replay or audit the evidence attached to a released row.
 
+## Command line
+
+Use `gfa radius SOURCE TARGET` for one stored record. The source comes first.
+To check the evidence for the same direction, use `gfa radius verify`:
+
+```bash
+gfa radius sine sigmoid
+gfa radius verify sine sigmoid --json
+```
+
+Other operations use the same `radius` prefix:
+
+```bash
+gfa radius list --source sine --target sigmoid
+gfa radius recompute sine sigmoid --dps 50
+gfa radius attainment sine sigmoid
+gfa radius identify --value 'asin((E-1)/(E+1))'
+gfa radius audit sine sigmoid
+```
+
+`identify` searches the stored values. `audit` reports the available checks
+without changing the stored status. See the [result contract](../RESULT_CONTRACT.md#failure-states-and-cli-exit-codes)
+for the difference between a failed check and an unavailable certificate.
+
+If `gfa radius --help` only shows the lookup, use the earlier names: `radii`
+for `radius list`, `verify-radius-certificate` for `radius verify`, and a
+hyphen for the other operations (for example, `radius-recompute`). The grouped
+CLI accepts these names, `verify-radius`, and `certify`. It prints the new
+spelling on stderr and leaves JSON on stdout.
+
 ## Released radius data
 
 The released dataset covers **28 catalog keys**: 756 possible non-diagonal
