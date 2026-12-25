@@ -21,7 +21,7 @@ Find a sharp coefficient bound, then change one input and see how the bound chan
 ## Follow a research question
 
 Choose one of five complete investigations: understand a class, study a
-coefficient functional, prove a radius, test a conjecture, or check a published
+coefficient functional, check a radius, test a conjecture, or check a published
 claim.
 
 [Choose a workflow →](workflows/README.md)

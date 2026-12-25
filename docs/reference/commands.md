@@ -9,6 +9,18 @@ For a machine-readable result, append `--json` where available. The walkthrough
 prints a tour. Plot and image export commands write files. See the
 [result contract](../RESULT_CONTRACT.md) for evidence labels and exit codes.
 
+## Which spelling should I use?
+
+Run `gfa radius --help`. If it lists `verify`, use the grouped commands in
+this checkout. The published **0.7.0** wheel from the installers uses the
+spellings in the **Published 0.7.0** column. For example, use
+`gfa verify-radius-certificate sine sigmoid` instead of
+`gfa radius verify sine sigmoid`. Both builds may report the same version.
+
+The grouped CLI still accepts the earlier names. For renamed commands it
+prints a notice on stderr without changing the result on stdout or the exit code. Direct
+lookups such as `gfa radius sine sigmoid` and `gfa class sine` work in both.
+
 The tables pair each command with its Python entry point. Import functions
 from `geometric_function_atlas` unless a table names another module.
 
@@ -38,21 +50,24 @@ and [coefficient transforms](coefficient-transforms.md) for Python-only calculat
 ## Classes and plots
 
 ```bash
-gfa classes
-gfa class-check exponential
-gfa class-member exponential --coefficients "0.25,0.1"
+gfa class list
+gfa class exponential
+gfa class check exponential
+gfa class member exponential --coefficients "0.25,0.1"
 gfa compare exponential cardioid
 gfa extremal-coefficients exponential --order 8
 ```
 
-| Command | Operation | Python |
-| --- | --- | --- |
-| `gfa classes` | List Ma–Minda classes | `list_classes()` |
-| `gfa class-check` | Check normalization and screen admissibility | `class_admissibility()` |
-| `gfa class-member` | Screen a function for membership | `class_member_screen()` |
-| `gfa compare` | Screen containment, inner class first | `class_containment_screen()` |
-| `gfa extremal-coefficients` | Compute exact canonical extremal coefficients | `class_extremal_coefficients()` |
-| `gfa plot` | Export a domain, coefficient, real-part or phase plot | `write_plot()` |
+| Command | Published 0.7.0 | Operation | Python |
+| --- | --- | --- | --- |
+| `gfa class` | `gfa class` | Read a class and its exact generator coefficients | `class_info()` |
+| `gfa class list` | `gfa classes` | List Ma–Minda classes | `list_classes()` |
+| `gfa class catalog` | `gfa artifact-classes` | List the bundled class records | `list_artifact_classes()` |
+| `gfa class check` | `gfa class-check` | Check normalization and screen admissibility | `class_admissibility()` |
+| `gfa class member` | `gfa class-member` | Screen a function for membership | `class_member_screen()` |
+| `gfa compare` | `gfa compare` | Screen containment, inner class first | `class_containment_screen()` |
+| `gfa extremal-coefficients` | `gfa extremal-coefficients` | Compute exact canonical extremal coefficients | `class_extremal_coefficients()` |
+| `gfa plot` | `gfa plot` | Export a domain, coefficient, real-part or phase plot | `write_plot()` |
 
 See [classes and extremals](classes.md) and [plot objects and formats](plotting.md).
 
@@ -83,20 +98,19 @@ See [verification outcomes](verification.md) and [witnesses](counterexamples.md)
 
 ## Directed inclusion radii
 
-The source comes first. [Directed radii](radii.md) gives examples and explains
-which checks the package can repeat.
+The source comes first. A lookup returns a stored record. `verify` runs the
+bundled checks, which do not mechanize every step of the written proof.
+See [directed radii](radii.md) for examples and the scope of each check.
 
-| Command | Operation | Python |
-| --- | --- | --- |
-| `gfa radii` | Filter the stored directions by source, target or status | `list_radii()` |
-| `gfa radius` | Look up one directed record | `radius()` |
-| `gfa radius-recompute` | Repeat a supported exact calculation | `recompute_radius()` |
-| `gfa radius-identify` | Find records by expression or value | `identify_radius()` |
-| `gfa radius-audit` | Inspect evidence without changing status | `audit_radius()` |
-| `gfa radius-attainment` | Check contact and attainment | `verify_radius_attainment()` |
-| `gfa verify-radius-certificate` | Run the bundled certificate checks | `verify_radius_certificate()` |
-| `gfa verify-radius` | Alias for `verify-radius-certificate` | `verify_radius_certificate()` |
-| `gfa certify` | Alias for `verify-radius-certificate` | `verify_radius_certificate()` |
+| Command | Published 0.7.0 | Operation | Python |
+| --- | --- | --- | --- |
+| `gfa radius` | `gfa radius` | Look up one directed record | `radius()` |
+| `gfa radius list` | `gfa radii` | Filter the stored directions by source, target or status | `list_radii()` |
+| `gfa radius recompute` | `gfa radius-recompute` | Repeat a supported calculation | `recompute_radius()` |
+| `gfa radius identify` | `gfa radius-identify` | Find records by expression or value | `identify_radius()` |
+| `gfa radius audit` | `gfa radius-audit` | Inspect evidence without changing status | `audit_radius()` |
+| `gfa radius attainment` | `gfa radius-attainment` | Check contact and attainment | `verify_radius_attainment()` |
+| `gfa radius verify` | `gfa verify-radius-certificate`, `gfa verify-radius`, `gfa certify` | Run the bundled certificate checks | `verify_radius_certificate()` |
 
 ## Citations and bundled records
 
@@ -107,8 +121,6 @@ They do not require a registry database.
 | --- | --- | --- |
 | `gfa citation` | Format a citation as BibTeX, RIS, plain text or LaTeX | `citation_export()` |
 | `gfa artifact-snapshot` | Inspect or verify the bundled data with `info` or `verify` | `snapshot_info()`, `snapshot_verify()` |
-| `gfa artifact-classes` | List the stored classes | `list_artifact_classes()` |
-| `gfa class` | Read a class and its exact generator coefficients | `class_info()` |
 | `gfa expansion` | Look up a Schur expansion | `expansion()` |
 | `gfa coefficient-bound` | Read the bounds for a class | `coefficient_bound()` |
 | `gfa coefficient-table` | List `hankel3_1` lower witnesses or sharp `a3` and `a2a3` bounds | `coefficient_table()` |
@@ -124,30 +136,33 @@ They do not require a registry database.
 Supply a [registry snapshot and manifest](snapshots.md) for these commands.
 The query methods below belong to a snapshot opened with `RegistrySnapshot.open()`.
 
-| Command | Operation | Python |
-| --- | --- | --- |
-| `gfa snapshot` | Choose an action below | Command group |
-| `gfa snapshot info` | Inspect the database | `registry_snapshot_info()` |
-| `gfa snapshot verify` | Check the database against its manifest | `verify_snapshot()` |
-| `gfa snapshot install` | Verify and install a local file or HTTPS download | `install_snapshot()` |
-| `gfa stats` | Count records | `stats()` |
-| `gfa search` | Search families, papers or evidence | `search()` |
-| `gfa families` | List function families | `families()` |
-| `gfa family` | Inspect one family | `family()` |
-| `gfa facts` | Read family facts | `facts()` |
-| `gfa evidence` | Inspect evidence for a family | `evidence()` |
-| `gfa runs` | Read verification runs | `runs()` |
-| `gfa papers` | Filter papers by citation, author, topic or other fields | `papers()` |
-| `gfa paper` | Read a paper and its claims | `paper()` |
-| `gfa paper-facets` | Count papers by facet | `paper_facets()` |
-| `gfa functions` | List legacy functions | `legacy_functions()` |
-| `gfa function` | Read one legacy function | `function()` |
-| `gfa tags` | List tags and counts | `tags()` |
-| `gfa applications` | Find application associations | `applications()` |
-| `gfa counterexamples` | Read stored witnesses | `counterexamples()` |
-| `gfa aliases` | Look up aliases | `aliases()` |
-| `gfa normalize-class` | Resolve a class name | `normalize_class()` |
-| `gfa hierarchy` | List property implications | `hierarchy()` |
+With the published 0.7.0 wheel, omit `registry` and keep the same arguments.
+
+| Command | Published 0.7.0 | Operation | Python |
+| --- | --- | --- | --- |
+| `gfa registry` | No group | List commands with `--help` | Command group |
+| `gfa registry snapshot` | `gfa snapshot` | Choose an action below | Command group |
+| `gfa registry snapshot info` | `gfa snapshot info` | Inspect the database | `registry_snapshot_info()` |
+| `gfa registry snapshot verify` | `gfa snapshot verify` | Check the database against its manifest | `verify_snapshot()` |
+| `gfa registry snapshot install` | `gfa snapshot install` | Verify and install a local file or HTTPS download | `install_snapshot()` |
+| `gfa registry stats` | `gfa stats` | Count records | `stats()` |
+| `gfa registry search` | `gfa search` | Search families, papers or evidence | `search()` |
+| `gfa registry families` | `gfa families` | List function families | `families()` |
+| `gfa registry family` | `gfa family` | Inspect one family | `family()` |
+| `gfa registry facts` | `gfa facts` | Read family facts | `facts()` |
+| `gfa registry evidence` | `gfa evidence` | Inspect evidence for a family | `evidence()` |
+| `gfa registry runs` | `gfa runs` | Read verification runs | `runs()` |
+| `gfa registry papers` | `gfa papers` | Filter papers by citation, author, topic or other fields | `papers()` |
+| `gfa registry paper` | `gfa paper` | Read a paper and its claims | `paper()` |
+| `gfa registry paper-facets` | `gfa paper-facets` | Count papers by facet | `paper_facets()` |
+| `gfa registry functions` | `gfa functions` | List legacy functions | `legacy_functions()` |
+| `gfa registry function` | `gfa function` | Read one legacy function | `function()` |
+| `gfa registry tags` | `gfa tags` | List tags and counts | `tags()` |
+| `gfa registry applications` | `gfa applications` | Find application associations | `applications()` |
+| `gfa registry counterexamples` | `gfa counterexamples` | Read stored witnesses | `counterexamples()` |
+| `gfa registry aliases` | `gfa aliases` | Look up aliases | `aliases()` |
+| `gfa registry normalize-class` | `gfa normalize-class` | Resolve a class name | `normalize_class()` |
+| `gfa registry hierarchy` | `gfa hierarchy` | List property implications | `hierarchy()` |
 
 ## Optional labs
 

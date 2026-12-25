@@ -84,7 +84,16 @@ No. Starlikeness requires `Re(zf′(z)/f(z)) > 0`. The certified interval
 
 Find the largest `r` for which `f(rz)/r` belongs to the sigmoid class for
 every `f` in the sine class. The source generator is `1 + sin(z)` and the
-target is `2/(1 + exp(−z))`. Put the source first:
+target is `2/(1 + exp(−z))`. Put the source first.
+
+If `gfa radius --help` lists `verify`, use the grouped commands:
+
+```bash
+gfa radius list --source sine --target sigmoid
+gfa radius verify sine sigmoid
+```
+
+With the published **0.7.0** wheel, use these spellings instead:
 
 ```bash
 gfa radii --source sine --target sigmoid
@@ -92,8 +101,9 @@ gfa verify-radius-certificate sine sigmoid
 ```
 
 The first command looks up `asin((E-1)/(E+1))`, about `0.48038`, where `E` is
-Euler's number. The second reports `PROVEN: sine->sigmoid` after checking
-the bundled certificate. [See the checks and their scope](https://prasanna28devadiga.github.io/geometric-function-atlas/reference/radii/).
+Euler's number. The second reports `PROVEN: sine->sigmoid` for the bundled
+checks. It assumes the composition and the angular estimate, so it does not
+verify the entire proof. [See the checks and their scope](https://prasanna28devadiga.github.io/geometric-function-atlas/reference/radii/).
 
 ## What counts as proof?
 

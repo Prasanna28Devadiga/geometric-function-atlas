@@ -163,7 +163,9 @@ def _walkthrough(_args: argparse.Namespace) -> None:
         "   functions restricted to |z| < r belong to the target class.",
         "   S*(1 + sin(z)) -> S*(2/(1 + exp(-z)))",
         f"   exact radius: {replay.expected_candidate}",
-        f"   certificate: {replay.status.upper()} ({len(replay.steps)} checks passed)",
+        f"   certificate: {replay.status.upper()} ({len(replay.steps)} reported steps)",
+        "   The replay assumes the composition and the angular estimate.",
+        "   It does not mechanically verify every step of the written proof.",
         "",
         "The replay checks the released certificate; it does not establish novelty",
         "or whether the assumptions match a different problem.",
@@ -172,7 +174,7 @@ def _walkthrough(_args: argparse.Namespace) -> None:
         "  gfa generators",
         "  gfa coefficients sine --order 5",
         "  gfa fekete-szego exponential --mu 0",
-        "  gfa verify-radius-certificate sine sigmoid",
+        "  gfa radius verify sine sigmoid",
     ]
     _write_utf8("\n".join(lines))
 
@@ -1415,29 +1417,79 @@ def _artifact_certificate(args: argparse.Namespace) -> None:
     )
 
 
-def _parser() -> argparse.ArgumentParser:
+_ROOT_HELP = """Reproduce and review Geometric Function Atlas computations.
+
+Start here:
+  walkthrough            Run a guided example
+  coefficients (coeffs)  Compute exact generator Taylor coefficients
+  fekete-szego (fs)      Compute an exact Ma-Minda bound for a given mu
+  radius                 Look up a directed radius or replay its certificate
+  verify                 Check a function at a chosen cost level
+  find-counterexample    Search for a violation and certify the witness
+  plot                   Write a plot to a file
+
+Classes and generators:
+  class                  Look up a class, check it or screen membership
+  generators, compare, extremal-coefficients
+
+Bounds and evidence:
+  coefficient-bound, coefficient-table, expansion, open-problems
+  proofs, proof, verify-certificate, verify-counterexample (disprove)
+
+Data and citations:
+  registry               Query a separate SQLite snapshot
+  artifact-snapshot      Inspect or verify the bundled data
+  reconciliation, references, citation
+
+Optional labs:
+  image-lab, crypto-lab
+
+Run 'gfa COMMAND --help' for arguments, e.g. 'gfa radius --help'."""
+
+
+_RENAMED_COMMANDS = {
+    "radii": ("radius", "list"),
+    "radius-recompute": ("radius", "recompute"),
+    "radius-attainment": ("radius", "attainment"),
+    "radius-identify": ("radius", "identify"),
+    "radius-audit": ("radius", "audit"),
+    "verify-radius-certificate": ("radius", "verify"),
+    "verify-radius": ("radius", "verify"),
+    "certify": ("radius", "verify"),
+    "classes": ("class", "list"),
+    "class-check": ("class", "check"),
+    "class-member": ("class", "member"),
+    "artifact-classes": ("class", "catalog"),
+}
+
+
+def _command_parser(argv: list[str]) -> tuple[argparse.ArgumentParser, list[str]]:
     parser = argparse.ArgumentParser(
-        prog="geometric-function-atlas",
-        description="Reproduce and review Geometric Function Atlas computations.",
+        prog="gfa",
+        usage="%(prog)s [-h] [--version] COMMAND ...",
+        description=_ROOT_HELP,
+        formatter_class=argparse.RawDescriptionHelpFormatter,
     )
     parser.add_argument(
         "--version",
         action="version",
-        version=f"%(prog)s {__version__}",
+        version=f"geometric-function-atlas {__version__}",
     )
-    subparsers = parser.add_subparsers(dest="command", required=True)
+    subparsers = parser.add_subparsers(
+        prog=parser.prog, dest="command", required=True, metavar="COMMAND", help=argparse.SUPPRESS
+    )
 
     walkthrough = subparsers.add_parser(
-        "walkthrough", help="run a concise first-use tour with verified examples"
+        "walkthrough", description="run a concise first-use tour with verified examples"
     )
     walkthrough.set_defaults(handler=_walkthrough)
 
-    generators = subparsers.add_parser("generators", help="list built-in generators")
+    generators = subparsers.add_parser("generators", description="list built-in generators")
     generators.add_argument("--json", action="store_true", help="emit JSON")
     generators.set_defaults(handler=_generators)
 
     citation = subparsers.add_parser(
-        "citation", help="export BibTeX, RIS, plain-text, or LaTeX citation formats"
+        "citation", description="export BibTeX, RIS, plain-text, or LaTeX citation formats"
     )
     citation.add_argument("--key", required=True)
     citation.add_argument("--title", required=True)
@@ -1455,7 +1507,7 @@ def _parser() -> argparse.ArgumentParser:
     coefficients = subparsers.add_parser(
         "coefficients",
         aliases=["coeffs"],
-        help="compute exact generator Taylor coefficients",
+        description="compute exact generator Taylor coefficients",
     )
     coefficients.add_argument("generator")
     coefficients.add_argument("--order", type=int, required=True)
@@ -1465,7 +1517,7 @@ def _parser() -> argparse.ArgumentParser:
     fs = subparsers.add_parser(
         "fekete-szego",
         aliases=["fs"],
-        help="compute an exact Ma-Minda Fekete-Szego constant",
+        description="compute an exact Ma-Minda Fekete-Szego constant",
     )
     fs.add_argument("generator")
     fs.add_argument("--mu", required=True, help="real rational value, e.g. 1/2")
@@ -1476,7 +1528,7 @@ def _parser() -> argparse.ArgumentParser:
     counterexample = subparsers.add_parser(
         "verify-counterexample",
         aliases=["disprove"],
-        help="rigorously check a supplied counterexample witness",
+        description="rigorously check a supplied counterexample witness",
     )
     counterexample.add_argument(
         "--coefficients",
@@ -1497,7 +1549,21 @@ def _parser() -> argparse.ArgumentParser:
     counterexample.add_argument("--json", action="store_true", help="emit JSON")
     counterexample.set_defaults(handler=_verify_counterexample)
 
-    radii = subparsers.add_parser("radii", help="list directed inclusion radii")
+    radius_group = subparsers.add_parser(
+        "radius",
+        usage="%(prog)s SOURCE TARGET [--json]\n       %(prog)s COMMAND ...",
+        description="Look up a directed inclusion radius, e.g. gfa radius sine sigmoid.",
+    )
+    radius_commands = radius_group.add_subparsers(
+        prog=radius_group.prog, required=True, title="Radius commands", metavar="COMMAND"
+    )
+    one_radius = argparse.ArgumentParser(prog=radius_group.prog)
+    one_radius.add_argument("source")
+    one_radius.add_argument("target")
+    one_radius.add_argument("--json", action="store_true", help="emit JSON")
+    one_radius.set_defaults(handler=_radius)
+
+    radii = radius_commands.add_parser("list", help="list directed inclusion radii")
     radii.add_argument("--source")
     radii.add_argument("--target")
     radii.add_argument(
@@ -1507,16 +1573,8 @@ def _parser() -> argparse.ArgumentParser:
     radii.add_argument("--json", action="store_true", help="emit JSON")
     radii.set_defaults(handler=_radii)
 
-    one_radius = subparsers.add_parser(
-        "radius", help="show one directed inclusion radius"
-    )
-    one_radius.add_argument("source")
-    one_radius.add_argument("target")
-    one_radius.add_argument("--json", action="store_true", help="emit JSON")
-    one_radius.set_defaults(handler=_radius)
-
-    radius_recompute = subparsers.add_parser(
-        "radius-recompute", help="replay a bounded exact radius computation"
+    radius_recompute = radius_commands.add_parser(
+        "recompute", help="replay a bounded exact radius computation"
     )
     radius_recompute.add_argument("source")
     radius_recompute.add_argument("target")
@@ -1526,8 +1584,8 @@ def _parser() -> argparse.ArgumentParser:
     radius_recompute.add_argument("--json", action="store_true", help="emit JSON")
     radius_recompute.set_defaults(handler=_radius_recompute)
 
-    radius_attainment = subparsers.add_parser(
-        "radius-attainment", help="verify a reviewed radius contact and attainment chain"
+    radius_attainment = radius_commands.add_parser(
+        "attainment", help="verify a reviewed radius contact and attainment chain"
     )
     radius_attainment.add_argument("source")
     radius_attainment.add_argument("target")
@@ -1536,8 +1594,8 @@ def _parser() -> argparse.ArgumentParser:
     radius_attainment.add_argument("--json", action="store_true", help="emit JSON")
     radius_attainment.set_defaults(handler=_radius_attainment)
 
-    radius_identify = subparsers.add_parser(
-        "radius-identify", help="identify stored radii by exact expression or value"
+    radius_identify = radius_commands.add_parser(
+        "identify", help="identify stored radii by exact expression or value"
     )
     radius_identify.add_argument("--value", required=True)
     radius_identify.add_argument("--tolerance", type=float, default=1e-12)
@@ -1545,8 +1603,8 @@ def _parser() -> argparse.ArgumentParser:
     radius_identify.add_argument("--json", action="store_true", help="emit JSON")
     radius_identify.set_defaults(handler=_radius_identify)
 
-    radius_audit = subparsers.add_parser(
-        "radius-audit", help="audit one directed radius without promoting its status"
+    radius_audit = radius_commands.add_parser(
+        "audit", help="audit one directed radius without promoting its status"
     )
     radius_audit.add_argument("source")
     radius_audit.add_argument("target")
@@ -1556,10 +1614,8 @@ def _parser() -> argparse.ArgumentParser:
     radius_audit.add_argument("--json", action="store_true", help="emit JSON")
     radius_audit.set_defaults(handler=_radius_audit)
 
-    replay = subparsers.add_parser(
-        "verify-radius-certificate",
-        aliases=["verify-radius", "certify"],
-        help="replay a reviewed exact directed-radius certificate",
+    replay = radius_commands.add_parser(
+        "verify", help="replay a reviewed directed-radius certificate"
     )
     replay.add_argument("source")
     replay.add_argument("target")
@@ -1569,19 +1625,32 @@ def _parser() -> argparse.ArgumentParser:
     replay.add_argument("--json", action="store_true", help="emit JSON")
     replay.set_defaults(handler=_verify_radius_certificate)
 
-    classes = subparsers.add_parser("classes", help="list Ma-Minda classes")
+    class_group = subparsers.add_parser(
+        "class",
+        usage="%(prog)s NAME [--json]\n       %(prog)s COMMAND ...",
+        description="Look up a class and its generator coefficients, e.g. gfa class sine.",
+    )
+    class_commands = class_group.add_subparsers(
+        prog=class_group.prog, required=True, title="Class commands", metavar="COMMAND"
+    )
+    artifact_class = argparse.ArgumentParser(prog=class_group.prog)
+    artifact_class.add_argument("class_key", metavar="NAME")
+    artifact_class.add_argument("--json", action="store_true", help="emit JSON")
+    artifact_class.set_defaults(handler=_artifact_class)
+
+    classes = class_commands.add_parser("list", help="list Ma-Minda classes")
     classes.add_argument("--json", action="store_true", help="emit JSON")
     classes.set_defaults(handler=_classes)
 
-    class_check = subparsers.add_parser(
-        "class-check", help="check Ma-Minda admissibility for one class"
+    class_check = class_commands.add_parser(
+        "check", help="check Ma-Minda admissibility for one class"
     )
     class_check.add_argument("key")
     class_check.add_argument("--json", action="store_true", help="emit JSON")
     class_check.set_defaults(handler=_class_check)
 
-    class_member = subparsers.add_parser(
-        "class-member", help="screen f in S*(phi) for one class"
+    class_member = class_commands.add_parser(
+        "member", help="screen f in S*(phi) for one class"
     )
     class_member.add_argument("key")
     class_member.add_argument(
@@ -1592,8 +1661,14 @@ def _parser() -> argparse.ArgumentParser:
     class_member.add_argument("--json", action="store_true", help="emit JSON")
     class_member.set_defaults(handler=_class_member)
 
+    artifact_classes = class_commands.add_parser(
+        "catalog", help="list the exact class catalog bundled with the package"
+    )
+    artifact_classes.add_argument("--json", action="store_true", help="emit JSON")
+    artifact_classes.set_defaults(handler=_artifact_classes)
+
     compare = subparsers.add_parser(
-        "compare", help="screen phi_inner(D) subset phi_outer(D)"
+        "compare", description="screen phi_inner(D) subset phi_outer(D)"
     )
     compare.add_argument("inner")
     compare.add_argument("outer")
@@ -1601,7 +1676,7 @@ def _parser() -> argparse.ArgumentParser:
     compare.set_defaults(handler=_compare)
 
     extremal = subparsers.add_parser(
-        "extremal-coefficients", help="exact extremal coefficients of a class"
+        "extremal-coefficients", description="exact extremal coefficients of a class"
     )
     extremal.add_argument("key")
     extremal.add_argument("--order", type=int, default=8)
@@ -1609,7 +1684,7 @@ def _parser() -> argparse.ArgumentParser:
     extremal.set_defaults(handler=_extremal)
 
     verify = subparsers.add_parser(
-        "verify", help="verify a function at a cost tier (screen/symbolic/rigorous)"
+        "verify", description="verify a function at a cost tier (screen/symbolic/rigorous)"
     )
     verify.add_argument(
         "--coefficients",
@@ -1623,7 +1698,7 @@ def _parser() -> argparse.ArgumentParser:
     verify.set_defaults(handler=_verify)
 
     search = subparsers.add_parser(
-        "find-counterexample", help="search for and certify a violation point"
+        "find-counterexample", description="search for and certify a violation point"
     )
     search.add_argument(
         "--coefficients",
@@ -1637,7 +1712,7 @@ def _parser() -> argparse.ArgumentParser:
 
     plot = subparsers.add_parser(
         "plot",
-        help=(
+        description=(
             "write a plot (SVG for every kind; domain also supports PNG/TikZ)"
         ),
     )
@@ -1670,7 +1745,7 @@ def _parser() -> argparse.ArgumentParser:
     plot.set_defaults(handler=_plot)
 
     crypto_lab = subparsers.add_parser(
-        "crypto-lab", help="S-box construction and benchmark metrics (lab extra)"
+        "crypto-lab", description="S-box construction and benchmark metrics (lab extra)"
     )
     crypto_sub = crypto_lab.add_subparsers(dest="action", required=True)
     crypto_metrics = crypto_sub.add_parser("metrics", help="benchmark an S-box")
@@ -1714,7 +1789,7 @@ def _parser() -> argparse.ArgumentParser:
     crypto_leaderboard.set_defaults(handler=_crypto_lab)
 
     image_lab = subparsers.add_parser(
-        "image-lab", help="image metrics and transforms (lab extra)"
+        "image-lab", description="image metrics and transforms (lab extra)"
     )
     image_sub = image_lab.add_subparsers(dest="action", required=True)
     image_metrics_parser = image_sub.add_parser("metrics", help="full-reference metrics")
@@ -1738,7 +1813,15 @@ def _parser() -> argparse.ArgumentParser:
     image_sample.add_argument("--size", type=int, default=32)
     image_sample.set_defaults(handler=_image_lab)
 
-    snapshot = subparsers.add_parser(
+    registry = subparsers.add_parser(
+        "registry",
+        description="Manage or query a registry snapshot you supply. "
+        "Use 'gfa registry snapshot --help' for setup.",
+    )
+    registry_commands = registry.add_subparsers(
+        required=True, title="Registry commands", metavar="COMMAND"
+    )
+    snapshot = registry_commands.add_parser(
         "snapshot", help="install, inspect, or verify a registry snapshot"
     )
     snapshot_subparsers = snapshot.add_subparsers(
@@ -1770,12 +1853,12 @@ def _parser() -> argparse.ArgumentParser:
     snapshot_install_parser.add_argument("--json", action="store_true", help="emit JSON")
     snapshot_install_parser.set_defaults(handler=_snapshot_install)
 
-    stats = subparsers.add_parser("stats", help="report registry snapshot statistics")
+    stats = registry_commands.add_parser("stats", help="report registry snapshot statistics")
     _add_snapshot_options(stats)
     stats.add_argument("--json", action="store_true", help="emit JSON")
     stats.set_defaults(handler=_snapshot_stats)
 
-    snapshot_search = subparsers.add_parser(
+    snapshot_search = registry_commands.add_parser(
         "search", help="search families, papers, or evidence"
     )
     snapshot_search.add_argument("query")
@@ -1785,21 +1868,21 @@ def _parser() -> argparse.ArgumentParser:
     snapshot_search.add_argument("--json", action="store_true", help="emit JSON")
     snapshot_search.set_defaults(handler=_snapshot_search)
 
-    families = subparsers.add_parser("families", help="list function families")
+    families = registry_commands.add_parser("families", help="list function families")
     families.add_argument("--group")
     _add_snapshot_options(families)
     _add_limit(families)
     families.add_argument("--json", action="store_true", help="emit JSON")
     families.set_defaults(handler=_snapshot_families)
 
-    family = subparsers.add_parser("family", help="inspect one function family")
+    family = registry_commands.add_parser("family", help="inspect one function family")
     family.add_argument("identifier")
     _add_snapshot_options(family)
     _add_limit(family)
     family.add_argument("--json", action="store_true", help="emit JSON")
     family.set_defaults(handler=_snapshot_family)
 
-    facts = subparsers.add_parser("facts", help="query family facts")
+    facts = registry_commands.add_parser("facts", help="query family facts")
     facts.add_argument("identifier")
     facts.add_argument("--property")
     facts.add_argument("--status")
@@ -1808,21 +1891,21 @@ def _parser() -> argparse.ArgumentParser:
     facts.add_argument("--json", action="store_true", help="emit JSON")
     facts.set_defaults(handler=_snapshot_facts)
 
-    evidence = subparsers.add_parser("evidence", help="query family evidence")
+    evidence = registry_commands.add_parser("evidence", help="query family evidence")
     evidence.add_argument("identifier")
     _add_snapshot_options(evidence)
     _add_limit(evidence)
     evidence.add_argument("--json", action="store_true", help="emit JSON")
     evidence.set_defaults(handler=_snapshot_evidence)
 
-    runs = subparsers.add_parser("runs", help="query verification runs")
+    runs = registry_commands.add_parser("runs", help="query verification runs")
     runs.add_argument("identifier")
     _add_snapshot_options(runs)
     _add_limit(runs)
     runs.add_argument("--json", action="store_true", help="emit JSON")
     runs.set_defaults(handler=_snapshot_runs)
 
-    papers = subparsers.add_parser("papers", help="search papers and facets")
+    papers = registry_commands.add_parser("papers", help="search papers and facets")
     papers.add_argument("--query")
     papers.add_argument("--author")
     papers.add_argument("--year", type=int)
@@ -1849,14 +1932,14 @@ def _parser() -> argparse.ArgumentParser:
     papers.add_argument("--json", action="store_true", help="emit JSON")
     papers.set_defaults(handler=_snapshot_papers)
 
-    paper_facets = subparsers.add_parser(
+    paper_facets = registry_commands.add_parser(
         "paper-facets", help="list website paper-explorer facet populations"
     )
     _add_snapshot_options(paper_facets)
     paper_facets.add_argument("--json", action="store_true", help="emit JSON")
     paper_facets.set_defaults(handler=_snapshot_paper_facets)
 
-    functions = subparsers.add_parser(
+    functions = registry_commands.add_parser(
         "functions", help="list legacy registry function rows"
     )
     functions.add_argument("--query")
@@ -1867,13 +1950,13 @@ def _parser() -> argparse.ArgumentParser:
     functions.add_argument("--json", action="store_true", help="emit JSON")
     functions.set_defaults(handler=_snapshot_functions)
 
-    function = subparsers.add_parser("function", help="show one legacy function row")
+    function = registry_commands.add_parser("function", help="show one legacy function row")
     function.add_argument("identifier")
     _add_snapshot_options(function)
     function.add_argument("--json", action="store_true", help="emit JSON")
     function.set_defaults(handler=_snapshot_function)
 
-    tags = subparsers.add_parser("tags", help="list registry tags and populations")
+    tags = registry_commands.add_parser("tags", help="list registry tags and populations")
     tags.add_argument("--query")
     tags.add_argument("--category")
     _add_snapshot_options(tags)
@@ -1881,14 +1964,14 @@ def _parser() -> argparse.ArgumentParser:
     tags.add_argument("--json", action="store_true", help="emit JSON")
     tags.set_defaults(handler=_snapshot_tags)
 
-    paper = subparsers.add_parser("paper", help="inspect one paper and its claims")
+    paper = registry_commands.add_parser("paper", help="inspect one paper and its claims")
     paper.add_argument("identifier")
     _add_snapshot_options(paper)
     _add_limit(paper)
     paper.add_argument("--json", action="store_true", help="emit JSON")
     paper.set_defaults(handler=_snapshot_paper)
 
-    applications = subparsers.add_parser(
+    applications = registry_commands.add_parser(
         "applications", help="list conservative application associations"
     )
     applications.add_argument("area", nargs="?")
@@ -1897,7 +1980,7 @@ def _parser() -> argparse.ArgumentParser:
     applications.add_argument("--json", action="store_true", help="emit JSON")
     applications.set_defaults(handler=_snapshot_applications)
 
-    stored_counterexamples = subparsers.add_parser(
+    stored_counterexamples = registry_commands.add_parser(
         "counterexamples", help="list stored counterexample records"
     )
     stored_counterexamples.add_argument("identifier", nargs="?")
@@ -1907,14 +1990,14 @@ def _parser() -> argparse.ArgumentParser:
     stored_counterexamples.add_argument("--json", action="store_true", help="emit JSON")
     stored_counterexamples.set_defaults(handler=_snapshot_counterexamples)
 
-    aliases = subparsers.add_parser("aliases", help="list snapshot class aliases")
+    aliases = registry_commands.add_parser("aliases", help="list snapshot class aliases")
     aliases.add_argument("query", nargs="?")
     _add_snapshot_options(aliases)
     _add_limit(aliases)
     aliases.add_argument("--json", action="store_true", help="emit JSON")
     aliases.set_defaults(handler=_snapshot_aliases)
 
-    normalize_class = subparsers.add_parser(
+    normalize_class = registry_commands.add_parser(
         "normalize-class", help="normalize a stored class name"
     )
     normalize_class.add_argument("text")
@@ -1922,7 +2005,7 @@ def _parser() -> argparse.ArgumentParser:
     normalize_class.add_argument("--json", action="store_true", help="emit JSON")
     normalize_class.set_defaults(handler=_snapshot_normalize_class)
 
-    hierarchy = subparsers.add_parser(
+    hierarchy = registry_commands.add_parser(
         "hierarchy", help="list stored property implications"
     )
     hierarchy.add_argument("property", nargs="?")
@@ -1932,34 +2015,21 @@ def _parser() -> argparse.ArgumentParser:
     hierarchy.set_defaults(handler=_snapshot_hierarchy)
 
     artifact_snapshot = subparsers.add_parser(
-        "artifact-snapshot", help="inspect or verify the baked scientific artifacts"
+        "artifact-snapshot", description="inspect or verify the baked scientific artifacts"
     )
     artifact_snapshot.add_argument("action", choices=["info", "verify"])
     artifact_snapshot.add_argument("--json", action="store_true", help="emit JSON")
     artifact_snapshot.set_defaults(handler=_artifact_snapshot)
 
-    artifact_classes = subparsers.add_parser(
-        "artifact-classes", help="list the exact baked 39-class catalog"
-    )
-    artifact_classes.add_argument("--json", action="store_true", help="emit JSON")
-    artifact_classes.set_defaults(handler=_artifact_classes)
-
-    artifact_class = subparsers.add_parser(
-        "class", help="show one baked class and its exact generator coefficients"
-    )
-    artifact_class.add_argument("class_key")
-    artifact_class.add_argument("--json", action="store_true", help="emit JSON")
-    artifact_class.set_defaults(handler=_artifact_class)
-
     expansion = subparsers.add_parser(
-        "expansion", help="look up a baked Schur-parameter expansion"
+        "expansion", description="look up a baked Schur-parameter expansion"
     )
     expansion.add_argument("class_key")
     expansion.add_argument("--json", action="store_true", help="emit JSON")
     expansion.set_defaults(handler=_artifact_expansion)
 
     bound = subparsers.add_parser(
-        "coefficient-bound", help="look up a baked coefficient bound"
+        "coefficient-bound", description="look up a baked coefficient bound"
     )
     bound.add_argument("class_key")
     bound.add_argument("functional_key", nargs="?")
@@ -1967,13 +2037,13 @@ def _parser() -> argparse.ArgumentParser:
     bound.set_defaults(handler=_artifact_bound)
 
     coefficient_table = subparsers.add_parser(
-        "coefficient-table", help="exact coefficient tables with row-level proof status"
+        "coefficient-table", description="exact coefficient tables with row-level proof status"
     )
     coefficient_table.add_argument("functional_key", choices=["hankel3_1", "a3", "a2a3"])
     coefficient_table.add_argument("--json", action="store_true", help="emit JSON")
     coefficient_table.set_defaults(handler=_artifact_coefficient_table)
 
-    proofs = subparsers.add_parser("proofs", help="list baked proof certificates")
+    proofs = subparsers.add_parser("proofs", description="list baked proof certificates")
     proofs.add_argument("--class", dest="class_key")
     proofs.add_argument("--functional", dest="functional_key")
     proofs.add_argument("--status")
@@ -1981,14 +2051,14 @@ def _parser() -> argparse.ArgumentParser:
     proofs.add_argument("--json", action="store_true", help="emit JSON")
     proofs.set_defaults(handler=_artifact_proofs)
 
-    proof = subparsers.add_parser("proof", help="show one baked proof certificate")
+    proof = subparsers.add_parser("proof", description="show one baked proof certificate")
     proof.add_argument("name")
     proof.add_argument("--raw", action="store_true")
     proof.add_argument("--json", action="store_true", help="emit JSON")
     proof.set_defaults(handler=_artifact_proof)
 
     open_problems = subparsers.add_parser(
-        "open-problems", help="list baked enclosures and numerical conjectures"
+        "open-problems", description="list baked enclosures and numerical conjectures"
     )
     open_problems.add_argument(
         "--kind", default="all", choices=["all", "enclosure", "numerical"]
@@ -1997,7 +2067,7 @@ def _parser() -> argparse.ArgumentParser:
     open_problems.set_defaults(handler=_artifact_open_problems)
 
     reconciliation = subparsers.add_parser(
-        "reconciliation", help="show baked literature-reconciliation rows"
+        "reconciliation", description="show baked literature-reconciliation rows"
     )
     reconciliation.add_argument("--class", dest="class_key")
     reconciliation.add_argument("--functional", dest="functional_key")
@@ -2006,19 +2076,36 @@ def _parser() -> argparse.ArgumentParser:
     reconciliation.set_defaults(handler=_artifact_reconciliation)
 
     references = subparsers.add_parser(
-        "references", help="print the baked method-reference document"
+        "references", description="print the baked method-reference document"
     )
     references.add_argument("--json", action="store_true", help="emit JSON")
     references.set_defaults(handler=_artifact_references)
 
     certificate = subparsers.add_parser(
-        "verify-certificate", help="replay one baked Schur certificate"
+        "verify-certificate", description="replay one baked Schur certificate"
     )
     certificate.add_argument("name")
     certificate.add_argument("--json", action="store_true", help="emit JSON")
     certificate.set_defaults(handler=_artifact_certificate)
 
-    return parser
+    if not argv:
+        return parser, argv
+    name = argv[0]
+    replacement = (
+        ("registry", name) if name in registry_commands.choices else _RENAMED_COMMANDS.get(name)
+    )
+    if replacement:
+        print(f"gfa {name}: use 'gfa {' '.join(replacement)}' instead.", file=sys.stderr)
+        return parser, [*replacement, *argv[1:]]
+
+    # A class key or a source/target pair is a direct lookup. Only an exact
+    # action name selects a subcommand; leave group help to argparse.
+    if len(argv) > 1 and argv[1] not in ("-h", "--help"):
+        if name == "radius" and argv[1] not in radius_commands.choices:
+            return one_radius, argv[1:]
+        if name == "class" and argv[1] not in class_commands.choices:
+            return artifact_class, argv[1:]
+    return parser, argv
 
 
 def _silence_broken_pipe() -> None:
@@ -2043,8 +2130,7 @@ def main(argv: Sequence[str] | None = None) -> int:
 
 
 def _main(argv: Sequence[str] | None) -> int:
-    parser = _parser()
-    command_line = list(sys.argv[1:] if argv is None else argv)
+    parser, command_line = _command_parser(list(sys.argv[1:] if argv is None else argv))
     wants_json = "--json" in command_line
     if wants_json:
         parse_errors = io.StringIO()

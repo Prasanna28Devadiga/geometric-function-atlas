@@ -61,9 +61,18 @@ def test_command_reference_covers_the_installed_cli() -> None:
     page = REFERENCE / "commands.md"
     assert page.is_file()
     catalogue = page.read_text(encoding="utf-8")
-    documented = re.findall(r"^\| `(gfa [^`]+)` \|", catalogue, re.MULTILINE)
-    assert documented and len(documented) == len(set(documented))
-    assert set(documented) == _commands(cli._parser())
+    documented = re.findall(r"^\| `(gfa [^`]+)` \| (.*)$", catalogue, re.MULTILINE)
+    rows = dict(documented)
+    assert rows and len(rows) == len(documented)
+    parser, _ = cli._command_parser([])
+    assert set(rows) == _commands(parser)
+
+    # These compatibility names are translated before argparse sees them.
+    for old, replacement in cli._RENAMED_COMMANDS.items():
+        assert f"`gfa {old}`" in rows["gfa " + " ".join(replacement)]
+    for command, row in rows.items():
+        if command.startswith("gfa registry "):
+            assert f"`{command.replace('gfa registry ', 'gfa ')}`" in row
 
 
 def test_plot_reference_documents_domain_export_formats() -> None:
@@ -118,6 +127,8 @@ def test_readme_and_getting_started_computation_examples_execute() -> None:
         "gfa fekete-szego exponential --mu 0": "value_exact: 3/4",
         "gfa fekete-szego exponential --mu 1/2": "value_exact: 1/2",
         "gfa verify-counterexample --coefficients 1 --at=-3/4": "Certified value: [-2, -2]",
+        "gfa radius list --source sine --target sigmoid": "asin((E-1)/(E+1)) [paper_proved_exact]",
+        "gfa radius verify sine sigmoid": "PROVEN: sine->sigmoid",
         "gfa radii --source sine --target sigmoid": "asin((E-1)/(E+1)) [paper_proved_exact]",
         "gfa verify-radius-certificate sine sigmoid": "PROVEN: sine->sigmoid",
     }
@@ -145,7 +156,7 @@ def test_readme_and_getting_started_computation_examples_execute() -> None:
     ],
 )
 def test_reference_examples_execute(
-    topic: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    topic: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
     if topic == "labs":
         pytest.importorskip("numpy")
@@ -170,6 +181,7 @@ def test_reference_examples_execute(
                     continue
                 assert args[0] == "gfa", line
                 assert cli.main(args[1:]) == 0, line
+                assert capsys.readouterr().err == "", line
 
 
 def test_reference_plot_is_regenerated_not_hand_drawn(tmp_path: Path) -> None:

@@ -4,6 +4,29 @@ Ma–Minda class admissibility, sampled membership and containment screens, and
 exact canonical-extremal coefficients. A screen is not a proof unless the result
 carries a separate certificate.
 
+## Command line
+
+Use `gfa class NAME` for the stored generator and its exact coefficients.
+`list` shows the built-in classes and formulas. `catalog` returns the full
+bundled records, including the data used by the [paper examples](../workflows/em_paper.md).
+
+The examples use the grouped CLI. With the published 0.7.0 wheel, use
+`classes`, `class-check`, `class-member` and `artifact-classes` for `class list`,
+`class check`, `class member` and `class catalog`, respectively. The direct
+lookup has not changed. The [command reference](commands.md#classes-and-plots)
+lists both spellings side by side.
+
+```bash
+gfa class list
+gfa class exponential
+gfa class check exponential
+gfa class member exponential --coefficients 1/4,0.1
+gfa class catalog --json
+```
+
+`check` tests normalization and screens admissibility. `member` screens a function
+whose coefficients start at $a_2$. Use `gfa class --help` to see the options.
+
 ## Screen a class and compute coefficients
 
 ```python

@@ -22,12 +22,13 @@ def run_example(name, *args):
 def saved_inputs(tmp_path_factory):
     directory = tmp_path_factory.mktemp("em-paper-inputs")
     paths = []
-    for command in ("radii", "artifact-classes"):
+    for name, command in (("radii", ("radius", "list")), ("classes", ("class", "catalog"))):
         result = subprocess.run(
-            [sys.executable, "-m", "geometric_function_atlas", command, "--json"],
+            [sys.executable, "-m", "geometric_function_atlas", *command, "--json"],
             cwd=ROOT, capture_output=True, text=True, check=True,
         )
-        path = directory / f"{command}.json"
+        assert result.stderr == ""
+        path = directory / f"{name}.json"
         path.write_text(result.stdout, encoding="utf-8")
         paths.append(path)
     return tuple(paths)

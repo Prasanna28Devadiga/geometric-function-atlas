@@ -54,21 +54,31 @@ certify the unknown tail. A failed sufficient condition is inconclusive.
 
 ## Look up or check an inclusion radius
 
+If `gfa radius --help` lists `verify`, use the grouped commands below.
+The published 0.7.0 wheel uses the alternative names in the prompt.
+
 ```text
-What is the inclusion radius from the sine class to the sigmoid class?
-Run these Geometric Function Atlas commands in that direction:
-gfa radii --source sine --target sigmoid
+What is the sine-to-sigmoid inclusion radius? Run Geometric Function Atlas:
+gfa radius list --source sine --target sigmoid
 gfa radius sine sigmoid --json
-gfa verify-radius-certificate sine sigmoid
-If you can't run them, ask me to paste the output. Report only what the
-output shows. Separate the stored value, numerical approximation, written
-proof and checks actually run. Say if a check is unavailable.
+gfa radius verify sine sigmoid
+If gfa radius --help lacks verify (published 0.7.0), substitute "radii" for
+"radius list" and "verify-radius-certificate" for "radius verify".
+Can't run them? Ask me to paste the output. Use only that output.
+Separate stored value, numerical approximation and written proof. Distinguish
+reported labels from what the output establishes. Don't infer that PASS
+proves the composition or angular estimate.
 ```
 
 The generators are $1+\sin z$ and $2/(1+e^{-z})$, respectively. The stored
-`paper_proved_exact` value is `asin((E-1)/(E+1))`, about 0.48038. The lookup
-skips verification. Only the last command runs the certificate checks and
-reports `PROVEN: sine->sigmoid` for this pair.
+`paper_proved_exact` value is `asin((E-1)/(E+1))`, about 0.48038. That label
+refers to a written theorem. The first two commands only look up records.
+
+The last command runs the replay and reports `PROVEN: sine->sigmoid`.
+**Not every proof step is mechanically verified.** The replay assumes the
+composition and the angular estimate. It checks the algebraic identity for
+the remainder, not the full angular inequality. A `PASS` label alone does
+not show that the software proved the step.
 
 For other pairs, `NOT REPLAYABLE` or `SYMBOLIC REPLAY ONLY` does not mean
 the value is wrong. Do not count an `audit_required` entry as a result.
