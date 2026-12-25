@@ -18,7 +18,7 @@ irm https://raw.githubusercontent.com/Prasanna28Devadiga/geometric-function-atla
 ```
 
 Both installers use the immutable published v0.7.0 wheel. They supply the
-`gfa` command and a uv-managed Python; no preinstalled Python is needed.
+`gfa` command and a uv-managed Python; no preinstalled Python is needed. An AI assistant can [guide you through it](starter-prompts.md).
 
 ## Understand the example
 

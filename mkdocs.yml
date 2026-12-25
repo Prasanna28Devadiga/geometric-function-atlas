@@ -79,6 +79,7 @@ nav:
   - Getting started:
       - Overview: index.md
       - First calculation: getting-started.md
+      - Starter prompts: starter-prompts.md
   - Research workflows:
       - Choose a research question: workflows/README.md
       - Understand a new Ma–Minda class: workflows/custom_class.md
