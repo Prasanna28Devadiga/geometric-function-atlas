@@ -15,6 +15,22 @@ release; GitHub documents no total release-size or bandwidth limit, subject to a
 Do not add larger runners, paid products, or persistent Actions storage without
 explicit approval from the repository owner.
 
+## What belongs in this repository
+
+Plans, reviews, audits, and handoff notes stay in the private research
+repository. Every Markdown page here must be listed in `mkdocs.yml`; CI runs
+`python scripts/check_public_tree.py` and rejects any other page, local database
+or settings file, or path on a developer's machine. CI runs only after a branch
+is already public, so also enable the check before each push:
+
+```bash
+cat > "$(git rev-parse --git-common-dir)/hooks/pre-push" <<'HOOK'
+#!/bin/sh
+exec python3 scripts/check_public_tree.py --pre-push "$1"
+HOOK
+chmod +x "$(git rev-parse --git-common-dir)/hooks/pre-push"
+```
+
 ## Software release
 
 1. Start from a clean branch/worktree at the current `origin/main` commit;

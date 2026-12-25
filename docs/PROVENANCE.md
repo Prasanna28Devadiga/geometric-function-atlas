@@ -222,8 +222,8 @@ reconciliation status without collapsing them into one boolean.
 Eight reviewed certificate lanes have local replay; two reciprocal lanes have
 only bounded symbolic identity checks (`symbolic_replay_only`, `certified: false`,
 `global_containment_check: not_mechanized`). Their branch, coefficient-majorant,
-global-containment and extremal reasoning remains written, not mechanized. See
-`docs/PAPER_RADIUS_REPLAY_AUDIT.md`. The other nine of the 19 written-proof
+global-containment and extremal reasoning remains written, not mechanized.
+The other nine of the 19 written-proof
 lanes have no local replay route.
 Six real-axis contacts were numerically recognized, which does not establish
 global containment or sharpness. The bounded raw 28-source × 26-target grid
@@ -231,6 +231,8 @@ holds 702 rows, of which 12 remain `audit_required` consistency failures.
 Canonical alias/self-pair accounting leaves 650 off-diagonal questions and
 11 audit-required rows (557 eligible closed-form-consistent questions); this
 is not the complete 1,406-direction grid for 38 distinct catalog classes.
+Eleven catalog keys do not appear in the grid, and `nephroid` and `three_leaf`
+appear only as sources; those directions are missing data, not zero radii.
 Replay uses a package-owned, bounded SymPy implementation of the recorded inverse,
 positive-majorant, boundary-contact, and monotonicity identities. It does not
 import the research repository and never evaluates a candidate as Python code.

@@ -28,6 +28,7 @@ jobs:
           enable-cache: false
       - run: uv sync --extra test --extra lab --locked
       - run: uv run --frozen --extra test --extra lab python -W error -m pytest -q
+      - run: python scripts/check_public_tree.py
       - run: uv run --frozen --extra test --extra lab python -m ruff check src tests scripts
       - run: uv run --frozen --extra test --extra lab python -m mypy src --ignore-missing-imports
 

@@ -75,6 +75,16 @@ extra_javascript:
   - assets/javascripts/mathjax.js
   - https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js
 
+# Pages reachable by link only. Any other page missing from nav fails the build.
+not_in_nav: |
+  /workflows/composed-operators.md
+  /workflows/hadamard-jets.md
+  /workflows/rotated-halfplane-jets.md
+
+validation:
+  nav:
+    omitted_files: warn
+
 nav:
   - Getting started:
       - Overview: index.md

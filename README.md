@@ -68,8 +68,9 @@ only panels and private research-workspace operations are explicit non-goals.
 The built-in catalog has **39 catalog keys, 38 distinct generator formulas**:
 `janowski_A0_B-1` and `order_0.5` both equal `1/(1-z)` exactly. Both keys
 remain supported for historical radius records and source locators; they are
-not independent mathematical generators. The directed-radius snapshot is
-alias-inclusive; see [the count reconciliation](docs/RADIUS_COUNT_RECONCILIATION.md).
+not independent mathematical generators. The directed-radius snapshot
+keeps both keys, so its 702 stored rows cover 650 distinct directed questions;
+see [the provenance policy](docs/PROVENANCE.md).
 
 Result-printing commands accept `--json` for machine-readable output;
 file-writing commands (`plot`, `image-lab transform`, `image-lab sample`)
