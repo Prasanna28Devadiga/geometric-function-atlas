@@ -25,7 +25,7 @@ Transformation rules:
     replaced by a count; the certificates themselves are fully retained.
 
 Usage:
-    python3 scripts/bake_artifacts.py [--source /root/workspace/gft-registry]
+    python3 scripts/bake_artifacts.py --source PATH_TO_REGISTRY_CHECKOUT
 """
 
 from __future__ import annotations
@@ -39,7 +39,6 @@ from pathlib import Path
 
 import sympy as sp
 
-SOURCE_DEFAULT = Path("/root/workspace/gft-registry")
 PACKAGE_DATA = (
     Path(__file__).resolve().parents[1] / "src" / "geometric_function_atlas" / "data"
 )
@@ -225,7 +224,7 @@ def _write_json(data_dir: Path, name: str, payload: dict) -> None:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--source", type=Path, default=SOURCE_DEFAULT)
+    parser.add_argument("--source", type=Path, required=True)
     args = parser.parse_args()
 
     source = args.source.resolve()

@@ -9,3 +9,17 @@ dist/
 htmlcov/
 .worktrees/
 site/
+
+# Local working files; plans and reviews belong in the private research repo
+.env
+.env.*
+.claude/
+.hermes/
+.cursor/
+CLAUDE.md
+AGENTS.md
+*.db
+*.sqlite
+*.sqlite.zst
+*HANDOFF*.md
+*_PLAN.md
