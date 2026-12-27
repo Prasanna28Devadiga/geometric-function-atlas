@@ -31,8 +31,8 @@ def test_installers_target_published_070_after_pypi_release() -> None:
         assert wheel in (ROOT / "scripts" / name).read_text(encoding="utf-8")
 
 
-def test_frozen_pypi_manifest_targets_the_verified_070_release() -> None:
+def test_frozen_pypi_manifest_targets_the_verified_080_release() -> None:
     manifest = json.loads((ROOT / ".github/pypi-publish.json").read_text(encoding="utf-8"))
-    assert manifest["tag"] == "v0.7.0"
-    assert manifest["commit"] == "a1e7102a14d7684f37ccdb14c67eced54b9be541"
-    assert manifest["assets"]["wheel"]["name"] == "geometric_function_atlas-0.7.0-py3-none-any.whl"
+    assert manifest["tag"] == "v0.8.0"
+    assert manifest["commit"] == "9e90ad29d455421f1ad4b29bfd2bf258211022e8"
+    assert manifest["assets"]["wheel"]["name"] == "geometric_function_atlas-0.8.0-py3-none-any.whl"
