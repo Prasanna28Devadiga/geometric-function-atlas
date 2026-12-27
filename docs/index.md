@@ -10,7 +10,7 @@ reproduce results from the [live Atlas](https://gft-registry.fly.dev/).
 
 ## Install and begin
 
-Install `gfa`, take the guided tour, and run your first exact calculation.
+Find a sharp coefficient bound, then change one input and see how the bound changes.
 
 [Get started →](getting-started.md)
 
@@ -30,11 +30,11 @@ claim.
 
 <div class="gfa-home-card" markdown>
 
-## Use the Python API
+## Look up a command or Python function
 
-Look up functions, arguments, return values, and examples.
+Find a command, its Python equivalent and a worked example.
 
-[Open the API reference →](reference/generators-and-coefficients.md)
+[Open the command reference →](reference/commands.md)
 
 </div>
 
@@ -58,6 +58,7 @@ papers, open problems, and interactive labs.
 
 - [Install the package](getting-started.md#install)
 - [Paste a starter prompt into an AI assistant](starter-prompts.md)
+- [Try the Python API](reference/generators-and-coefficients.md#use-the-python-api)
 - [Choose a research question](workflows/README.md)
 - [Read the provenance policy](PROVENANCE.md)
 - [Open the source repository](https://github.com/Prasanna28Devadiga/geometric-function-atlas)

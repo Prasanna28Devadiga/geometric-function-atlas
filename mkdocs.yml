@@ -99,7 +99,9 @@ nav:
       - Reproduce and adapt a published result: workflows/recent_literature.md
       - Reproducing the Experimental Mathematics paper: workflows/em_paper.md
   - Reference:
+      - Command reference: reference/commands.md
       - Generators and coefficients: reference/generators-and-coefficients.md
+      - Exact coefficient transforms: reference/coefficient-transforms.md
       - Classes and extremals: reference/classes.md
       - Function verification: reference/verification.md
       - Counterexamples: reference/counterexamples.md
@@ -107,6 +109,7 @@ nav:
       - Plotting: reference/plotting.md
       - Alexander transform example: reference/alexander-transform.md
       - Registry snapshots: reference/snapshots.md
+      - Optional labs: reference/labs.md
       - Bundles and records: reference/bundles-and-records.md
       - Citations and artifacts: reference/citations-and-artifacts.md
       - Result contract: RESULT_CONTRACT.md

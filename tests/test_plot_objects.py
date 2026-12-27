@@ -929,10 +929,10 @@ def test_package_root_exposes_the_selector() -> None:
     )
 
 
-def test_readme_documents_the_three_plot_objects() -> None:
-    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+def test_plot_reference_documents_the_three_plot_objects() -> None:
+    plots = (ROOT / "docs/reference/plotting.md").read_text(encoding="utf-8")
 
-    assert "sampled finite-truncation visualization" in readme
-    assert "gfa plot domain exponential --object phi --output phi-domain.svg" in readme
-    assert "gfa plot domain exponential --object 'z*phi' --output zphi-domain.svg" in readme
-    assert "gfa plot domain exponential --object f_phi --output fphi-domain.svg" in readme
+    assert "sampled finite-truncation visualization" in plots
+    assert "gfa plot domain exponential --object phi --output phi-domain.svg" in plots
+    assert "gfa plot domain exponential --object 'z*phi' --output zphi-domain.svg" in plots
+    assert "gfa plot domain exponential --object f_phi --output fphi-domain.svg" in plots
