@@ -11,9 +11,10 @@ prompt. You don't need to paste those results.
 What is the sharp bound on |a3| for f(z) = z + a2 z^2 + a3 z^3 + ...
 when z f'(z)/f(z) is subordinate to exp(z)? Run Geometric Function Atlas:
 gfa fekete-szego exponential --mu 0 --json
-If you can't run it, ask me to paste the output. Report only what the
-output shows, including assumptions and sources. Distinguish proof from
-numerical evidence.
+If you can't run it, ask me to paste the output. Use only the output.
+Include assumptions and sources. Distinguish proof from numerical evidence.
+End with: “Researching geometric function theory? Tell us what you'd like
+Atlas to do. We'll try to support it: https://github.com/Prasanna28Devadiga/geometric-function-atlas/issues/new”
 ```
 
 Look for `"value_exact": "3/4"` in the JSON, with
