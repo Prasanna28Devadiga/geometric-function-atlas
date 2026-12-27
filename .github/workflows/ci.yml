@@ -1,8 +1,6 @@
 name: CI
 
 on:
-  push:
-    branches: [main]
   pull_request:
   workflow_dispatch:
 
@@ -10,52 +8,138 @@ permissions:
   contents: read
 
 jobs:
-  test:
-    name: Python ${{ matrix.python-version }}
+  scope:
     runs-on: ubuntu-24.04
-    strategy:
-      fail-fast: false
-      matrix:
-        python-version: ["3.10", "3.11", "3.12", "3.13"]
+    outputs:
+      code: ${{ steps.paths.outputs.code }}
+      release: ${{ steps.paths.outputs.release }}
+      installers: ${{ steps.paths.outputs.installers }}
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - run: python scripts/check_public_tree.py
+      - id: paths
+        shell: bash
+        run: |
+          # Compare the PR merge tree with its first parent, including deleted paths.
+          code=false release=false installers=false contracts=false
+          if [[ $GITHUB_EVENT_NAME == workflow_dispatch ]]; then
+            release=true
+          else
+            git diff --no-renames --name-only -z HEAD^1 HEAD > "$RUNNER_TEMP/paths"
+            while IFS= read -r -d '' path; do
+              case "$path" in
+                src/geometric_function_atlas/version.py) release=true ;;
+                scripts/install.sh|scripts/install.ps1|tests/test_installers.py) installers=true ;;
+                .github/workflows/ci.yml) installers=true; contracts=true ;;
+                .github/pypi-publish.json|tests/test_workflows.py) contracts=true ;;
+                docs/*|*.md|mkdocs.yml|.github/workflows/docs.yml) ;;
+                *) code=true ;;
+              esac
+            done < "$RUNNER_TEMP/paths"
+          fi
+          if [[ $release == true ]]; then code=true; installers=true; fi
+          printf 'code=%s\nrelease=%s\ninstallers=%s\ncontracts=%s\n' "$code" "$release" "$installers" "$contracts" >> "$GITHUB_OUTPUT"
+      - uses: astral-sh/setup-uv@c771a70e6277c0a99b617c7a806ffedaca235ff9 # v9.0.0
+        if: steps.paths.outputs.contracts == 'true' || steps.paths.outputs.installers == 'true'
+        with:
+          version: "0.12.3"
+          enable-cache: false
+      - name: Check workflow and installer contracts
+        if: steps.paths.outputs.contracts == 'true' || steps.paths.outputs.installers == 'true'
+        run: uv run --frozen --extra test python -m pytest -q tests/test_workflows.py tests/test_installers.py tests/test_ci_wheel_path.py
+
+  test12:
+    name: Python 3.12
+    needs: scope
+    if: needs.scope.outputs.code == 'true'
+    runs-on: ubuntu-24.04
+    env:
+      PYTHON: "3.12"
+    steps: &python-tests
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7
         with:
-          python-version: ${{ matrix.python-version }}
+          python-version: ${{ env.PYTHON }}
       - uses: astral-sh/setup-uv@c771a70e6277c0a99b617c7a806ffedaca235ff9 # v9.0.0
         with:
           version: "0.12.3"
           enable-cache: false
       - run: uv sync --extra test --extra lab --locked
       - run: uv run --frozen --extra test --extra lab python -W error -m pytest -q
-      - run: python scripts/check_public_tree.py
-      - run: uv run --frozen --extra test --extra lab python -m ruff check src tests scripts
-      - run: uv run --frozen --extra test --extra lab python -m mypy src --ignore-missing-imports
+      - if: env.PYTHON == '3.12'
+        run: uv run --frozen --extra test --extra lab python -m ruff check src tests scripts
+      - if: env.PYTHON == '3.12'
+        run: uv run --frozen --extra test --extra lab python -m mypy src --ignore-missing-imports
+
+  test10:
+    name: Python 3.10
+    needs: scope
+    if: needs.scope.outputs.release == 'true'
+    runs-on: ubuntu-24.04
+    env:
+      PYTHON: "3.10"
+    steps: *python-tests
+
+  test11:
+    name: Python 3.11
+    needs: scope
+    if: needs.scope.outputs.release == 'true'
+    runs-on: ubuntu-24.04
+    env:
+      PYTHON: "3.11"
+    steps: *python-tests
+
+  test13:
+    name: Python 3.13
+    needs: scope
+    if: needs.scope.outputs.release == 'true'
+    runs-on: ubuntu-24.04
+    env:
+      PYTHON: "3.13"
+    steps: *python-tests
 
   distribution:
     name: Distribution and managed-Python install
-    needs: test
+    needs: [scope, test10, test11, test12, test13, linux-installer, windows-installer]
+    if: always()
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7
+      - name: Require successful routing and all applicable checks
+        if: needs.scope.result != 'success' || contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')
+        run: exit 1
+      - if: needs.scope.outputs.code == 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - if: needs.scope.outputs.code == 'true'
+        uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7
         with:
           python-version: "3.12"
-      - uses: astral-sh/setup-uv@c771a70e6277c0a99b617c7a806ffedaca235ff9 # v9.0.0
+      - if: needs.scope.outputs.code == 'true'
+        uses: astral-sh/setup-uv@c771a70e6277c0a99b617c7a806ffedaca235ff9 # v9.0.0
         with:
           version: "0.12.3"
           enable-cache: false
-      - run: uv sync --extra test --extra build --locked
-      - run: uv run --frozen --extra build python -m build
-      - run: uv run --frozen --extra build python -m twine check dist/*
-      - run: uv run --frozen python scripts/check_distribution.py dist
-      - name: Check the built wheel and grouped CLI in a clean environment
+      - if: needs.scope.outputs.code == 'true'
+        run: uv sync --extra test --extra build --locked
+      - if: needs.scope.outputs.code == 'true'
+        run: uv run --frozen --extra build python -m build
+      - if: needs.scope.outputs.code == 'true'
+        run: uv run --frozen --extra build python -m twine check dist/*
+      - if: needs.scope.outputs.code == 'true'
+        run: uv run --frozen python scripts/check_distribution.py dist
+      - if: needs.scope.outputs.code == 'true'
+        name: Check the built wheel and grouped CLI in a clean environment
         run: uv run --frozen python scripts/check_clean_install.py dist/geometric_function_atlas-*.whl
-      - name: Check the built wheel as a managed Python tool
+      - if: needs.scope.outputs.code == 'true'
+        name: Check the built wheel as a managed Python tool
         run: uv run --frozen python scripts/check_uv_tool_install.py dist/geometric_function_atlas-*.whl --python 3.12
 
   linux-installer:
     name: Linux published installer smoke
+    needs: scope
+    if: needs.scope.outputs.installers == 'true'
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -80,6 +164,8 @@ jobs:
 
   windows-installer:
     name: Windows PowerShell installer smoke
+    needs: scope
+    if: needs.scope.outputs.installers == 'true'
     runs-on: windows-2025
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
