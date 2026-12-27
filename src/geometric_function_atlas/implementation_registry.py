@@ -12,10 +12,12 @@ from typing import Any
 
 from .coefficients import generator_series
 from .fekete_szego import fekete_szego
+from .sharp_functionals import sharp_coefficient_bound
 
 _TRUSTED_IMPLEMENTATIONS: dict[str, Callable[..., Any]] = {
     "generator_series": generator_series,
     "fekete_szego": fekete_szego,
+    "sharp_coefficient_bound": sharp_coefficient_bound,
 }
 
 

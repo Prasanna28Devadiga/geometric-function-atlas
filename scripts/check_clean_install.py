@@ -95,6 +95,10 @@ assert {row["artifact_source"] for row in booth["rows"]} == {
     "website_snapshot", "coefficient_supplement"
 }
 assert all(row["artifact_version"] for row in booth["rows"])
+sharp = gfa.sharp_coefficient_bound("starlike", "log_hankel2_1", family="convex", claimed="1/33")
+assert str(sharp.value) == "1/33" and sharp.claim.verdict == "equals_computed_maximum"
+assert sharp.verification_report.success and sharp.certified is False
+gfa.validate_sharp_bound_payload(sharp.to_dict())
 proof = gfa.get_proof("starlike__fekete_szego_mu1")
 assert proof["status"] == "PROVED"
 replay = gfa.verify_certificate("starlike__fekete_szego_mu1")
@@ -106,6 +110,9 @@ from importlib import resources
 schema = json.loads(resources.files("geometric_function_atlas").joinpath(
     "schema/radius-replay.schema.json").read_text(encoding="utf-8"))
 assert schema["additionalProperties"] is False
+sharp_schema = json.loads(resources.files("geometric_function_atlas").joinpath(
+    "schema/sharp-bound.schema.json").read_text(encoding="utf-8"))
+assert sharp_schema["additionalProperties"] is False
 paper_rows = [row for row in gfa.list_radii() if row.status is gfa.RadiusStatus.PAPER_PROVED_EXACT]
 assert len(paper_rows) == 19
 outcomes = {"proven": 0, "symbolic_replay_only": 0, "not_replayable": 0}
@@ -164,6 +171,12 @@ def _check_grouped_cli(script: Path, cwd: Path) -> None:
     registry = run("registry", "papers", "--help")
     if registry.stderr or "--snapshot" not in registry.stdout:
         raise AssertionError("installed gfa registry papers is missing snapshot support")
+    sharp = run(
+        "sharp-bound", "starlike", "--family", "convex", "--functional", "log_hankel2_1", "--json"
+    )
+    record = json.loads(sharp.stdout)
+    if sharp.stderr or record["value"]["exact"] != "1/33" or record["certified"] is not False:
+        raise AssertionError("installed gfa sharp-bound changed the value or its evidence status")
 
 
 def main(argv: list[str] | None = None) -> int:

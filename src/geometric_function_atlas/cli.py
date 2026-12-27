@@ -13,6 +13,7 @@ from fractions import Fraction
 from typing import Any
 
 from . import artifacts as _artifact_data
+from .algebraic import parse_constant
 from .catalog import get_generator, list_generators
 from .citation import citation_export
 from .classes import (
@@ -39,6 +40,7 @@ from .contracts import (
 from .counterexamples import find_counterexample, verify_counterexample
 from .fekete_szego import fekete_szego
 from .lab import SPECIAL_FUNCTIONS
+from .models import Generator, Z
 from .plotting import resolve_plot_object, write_plot
 from .radii import (
     RadiusStatus,
@@ -50,6 +52,7 @@ from .radii import (
     verify_radius_attainment,
     verify_radius_certificate,
 )
+from .sharp_functionals import FAMILIES, list_sharp_functionals, sharp_coefficient_bound
 from .snapshot import (
     RegistrySnapshot,
     install_snapshot,
@@ -236,6 +239,66 @@ def _fekete_szego(args: argparse.Namespace) -> None:
             f"evidence_status: {payload['evidence_status']} (full record: --json)",
         ]
     )
+
+
+def _sharp_functionals(args: argparse.Namespace) -> None:
+    rows = [dict(row) for row in list_sharp_functionals()]
+    if args.json:
+        _write(rows, as_json=True)
+        return
+    _write_human([f"{row['name']}: {row['display']} (weight {row['weight']})" for row in rows])
+
+
+def _sharp_bound(args: argparse.Namespace) -> None:
+    if (args.generator is None) == (args.phi_coefficients is None):
+        raise InvalidInputError("give exactly one of GENERATOR and --phi-coefficients")
+    generator: str | Generator = args.generator
+    if args.phi_coefficients is not None:
+        parts = args.phi_coefficients.split(",")
+        if len(parts) != 3:
+            raise InvalidInputError("--phi-coefficients needs exactly B1,B2,B3")
+        values = [parse_constant(part, label=f"B{n}") for n, part in enumerate(parts, 1)]
+        generator = Generator(
+            key="cli_phi_jet",
+            name="Caller-supplied phi jet",
+            expression=1 + sum(value * Z**n for n, value in enumerate(values, 1)),
+            citation="Caller-supplied Taylor coefficients B1, B2, B3",
+        )
+    functional: str | dict[str, str] = args.functional
+    if args.term:
+        functional = {}
+        for term in args.term:
+            monomial, separator, coefficient = term.partition("=")
+            if not separator or monomial in functional:
+                raise InvalidInputError("each --term must be a distinct MONOMIAL=RATIONAL")
+            functional[monomial] = coefficient
+    result = sharp_coefficient_bound(
+        generator, functional, family=args.family, alpha=args.alpha, claimed=args.claimed
+    )
+    payload = result.to_dict()
+    if args.json:
+        _write(payload, as_json=True)
+        return
+    inputs, witness = payload["canonical_inputs"], payload["extremal"]
+    lines = [
+        f"class: {inputs['family_equation']}, phi = {inputs['generator']}",
+        "functional: "
+        + " ".join([inputs["functional"], *(f"{k}={v}" for k, v in inputs["terms"].items())]),
+        f"computed_maximum: {payload['value']['exact']}",
+        f"decimal: {payload['value']['decimal']}",
+        (
+            f"attained_at: c1={witness['c1']['exact']}, zeta={witness['zeta']['exact']} "
+            f"({witness['zeta_kind']}), eta={witness['eta']}"
+        ),
+    ]
+    if payload["claim"] is not None:
+        lines.append(f"claimed {payload['claim']['claimed']}: {payload['claim']['verdict']}")
+    lines.append(
+        f"evidence_status: {payload['evidence_status']}, "
+        f"certified: {str(payload['certified']).lower()} (full record: --json)"
+    )
+    lines.append("assumes: phi is analytic in the whole open unit disk (not checked)")
+    _write_human(lines)
 
 
 def _parse_real(part: str, *, label: str) -> float:
@@ -1433,6 +1496,8 @@ Classes and generators:
   generators, compare, extremal-coefficients
 
 Bounds and evidence:
+  sharp-bound            Compute an a2..a4 candidate maximum and check attainment
+  sharp-functionals      List named functionals for sharp-bound
   coefficient-bound, coefficient-table, expansion, open-problems
   proofs, proof, verify-certificate, verify-counterexample (disprove)
 
@@ -1524,6 +1589,38 @@ def _command_parser(argv: list[str]) -> tuple[argparse.ArgumentParser, list[str]
     fs.add_argument("--precision", type=int, default=16)
     fs.add_argument("--json", action="store_true", help="emit JSON")
     fs.set_defaults(handler=_fekete_szego)
+
+    sharp = subparsers.add_parser(
+        "sharp-bound",
+        description="Compute a candidate maximum for an a2..a4 functional. "
+        "Attainment is checked exactly; global maximality is not certified.",
+    )
+    sharp.add_argument("generator", nargs="?", help="built-in generator key")
+    sharp.add_argument(
+        "--phi-coefficients",
+        help="exact B1,B2,B3 of a caller-supplied phi, instead of a generator key",
+    )
+    which = sharp.add_mutually_exclusive_group(required=True)
+    which.add_argument("--functional", help="named functional; see gfa sharp-functionals")
+    which.add_argument(
+        "--term",
+        action="append",
+        help="one MONOMIAL=RATIONAL of a custom functional; repeatable. "
+        "Quote it so the shell keeps the *, e.g. --term 'a2*a4=1'",
+    )
+    sharp.add_argument("--family", default="starlike", choices=sorted(FAMILIES))
+    sharp.add_argument("--alpha", help="exact rational in [0,1]; linear family only")
+    sharp.add_argument(
+        "--claimed", help="exact constant to compare with the maximum, e.g. 1/33 or sqrt(2)/40"
+    )
+    sharp.add_argument("--json", action="store_true", help="emit JSON")
+    sharp.set_defaults(handler=_sharp_bound)
+
+    sharp_names = subparsers.add_parser(
+        "sharp-functionals", description="List named functionals accepted by sharp-bound."
+    )
+    sharp_names.add_argument("--json", action="store_true", help="emit JSON")
+    sharp_names.set_defaults(handler=_sharp_functionals)
 
     counterexample = subparsers.add_parser(
         "verify-counterexample",

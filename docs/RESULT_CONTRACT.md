@@ -137,6 +137,23 @@ reserved for malformed records and for any record that is not its unchanged
 trusted snapshot row, including a reviewed lane whose bundled certificate was
 removed.
 
+`gfa sharp-bound ... --json` and `SharpBoundResult.to_dict()` also use their own
+closed envelope, `geometric_function_atlas/schema/sharp-bound.schema.json`. The
+shared expression DAG cannot represent roots of irreducible polynomials, so each
+exact number is stored as `minimal_polynomial` (integer coefficients, leading
+first) plus a rational `isolating_interval`. That pair is authoritative; `exact`
+and `decimal` are display fields. `claim.verdict` is `equals_computed_maximum`,
+`above_computed_maximum` or `below_computed_maximum`; each is a successful
+computation (exit code 0) and orders two numbers only. `certified` is `false`
+while any `proof_basis` step is `assumed`, `cited` or a `written_argument`, which
+is every record of this schema version. The `global_maximality` check is
+therefore reported as `skip`. If the exact replay rejects the optimiser's answer
+the operation fails as `unresolved` (exit code 4). `sampled_check.is_proof` is
+always `false`.
+`validate_sharp_bound_payload(payload)` recomputes the whole record and raises
+`CorruptArtifactError` on any difference. A caller-supplied generator must be
+passed again, because formula text in a record is never parsed.
+
 A standard-output broken pipe (for example `gfa ... | head` when the consumer
 closes the pipe early) exits with code 1 after silencing the pipe; no
 traceback is emitted. It is an I/O condition, not an operation failure.
