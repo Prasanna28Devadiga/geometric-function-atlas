@@ -7,19 +7,19 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 WORKFLOWS = ROOT / ".github" / "workflows"
 ACTION_REF = re.compile(r"uses:\s+[^\s@]+@([0-9a-f]{40})(?:\s+#\s+.+)?$")
-RELEASE_COMMIT = "a1e7102a14d7684f37ccdb14c67eced54b9be541"
+RELEASE_COMMIT = "9e90ad29d455421f1ad4b29bfd2bf258211022e8"
 RELEASE_ASSETS = {
     "wheel": {
-        "name": "geometric_function_atlas-0.7.0-py3-none-any.whl",
-        "sha256": "08d66507580a3540b3f5fe1081be4fe3915da6a29a3cdaeb59448c36a37073b5",
+        "name": "geometric_function_atlas-0.8.0-py3-none-any.whl",
+        "sha256": "47fb42b56a3e236d2c9ab40eb254dce53ee4c8b9d4f4c0c51ace9ab3a1565656",
     },
     "sdist": {
-        "name": "geometric_function_atlas-0.7.0.tar.gz",
-        "sha256": "bceb26dbaa606923ae318c3bcc3b8a6831abd883a355c80158df1b8eae7d6ee1",
+        "name": "geometric_function_atlas-0.8.0.tar.gz",
+        "sha256": "4fb2b5a283ba7addbfab983e7c6d59ef1c71bf4f5973202dead40349fcdad01c",
     },
     "checksums": {
         "name": "SHA256SUMS",
-        "sha256": "5e7bd534be56e7e4de990d263c82351525c0779bf9dc36ba533db3bea1bd7d67",
+        "sha256": "f1670504cda7cfe978ec7031121072fbbe6215ce9a1ebcf751e21ae4ffc70bfd",
     },
 }
 
@@ -54,7 +54,7 @@ def test_pypi_manifest_pins_the_verified_release() -> None:
     assert manifest == {
         "schema_version": 1,
         "project": "geometric-function-atlas",
-        "tag": "v0.7.0",
+        "tag": "v0.8.0",
         "commit": RELEASE_COMMIT,
         "assets": RELEASE_ASSETS,
     }
