@@ -2192,7 +2192,9 @@ def _command_parser(argv: list[str]) -> tuple[argparse.ArgumentParser, list[str]
         ("registry", name) if name in registry_commands.choices else _RENAMED_COMMANDS.get(name)
     )
     if replacement:
-        print(f"gfa {name}: use 'gfa {' '.join(replacement)}' instead.", file=sys.stderr)
+        # With stderr closed, print(file=None) would mix this notice into stdout.
+        if sys.stderr is not None:
+            print(f"gfa {name}: use 'gfa {' '.join(replacement)}' instead.", file=sys.stderr)
         return parser, [*replacement, *argv[1:]]
 
     # A class key or a source/target pair is a direct lookup. Only an exact
