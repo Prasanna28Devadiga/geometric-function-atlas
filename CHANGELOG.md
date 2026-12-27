@@ -2,7 +2,7 @@
 
 All notable changes to Geometric Function Atlas are recorded here.
 
-## Unreleased
+## 0.8.0 — 2026-12-27
 
 ### A shorter path from a question to a result
 
@@ -12,7 +12,9 @@ All notable changes to Geometric Function Atlas are recorded here.
 - Run `gfa --help` to find common calculations first. Related commands now
   share a heading: `gfa radius list` lists directed radii, `gfa class list`
   lists classes, and `gfa registry papers` searches an installed snapshot.
-  Direct lookups such as `gfa radius sine sigmoid` still work.
+  Use `gfa radius verify sine sigmoid` in place of
+  `gfa verify-radius-certificate sine sigmoid`. Direct lookups such as
+  `gfa radius sine sigmoid` still work.
 - Keep existing scripts. Old command names remain available, and migration
   hints go to standard error so they do not change JSON on standard output.
   Python imports are unchanged.
@@ -21,8 +23,12 @@ All notable changes to Geometric Function Atlas are recorded here.
   The radius example distinguishes the written proof from the steps the
   software checks. A passing replay does not establish every analytic step.
 
-### Added
+### Compare a proposed bound and inspect the witness
 
+- `gfa sharp-functionals` lists 13 built-in functionals. For example, run
+  `gfa sharp-bound starlike --functional log_hankel2_1 --family convex --claimed 1/33`
+  to compare the proposed value with the computed maximum. Atlas reports
+  `equals_computed_maximum` and gives the attaining parameters.
 - `sharp_coefficient_bound`, `list_sharp_functionals`,
   `validate_sharp_bound_payload`, and the `gfa sharp-bound` and
   `gfa sharp-functionals` commands: exact-arithmetic maxima of rational

@@ -52,7 +52,7 @@ Status: shipped.
 - `hadamard_coefficients`: bounded normalized exact coefficientwise products,
   equal nonempty jets a2..a9, no zero-padding or convolution-duality certificate.
   API-only, with independent symbolic/rational anchors and unsafe-input guards.
-- `sharp_coefficient_bound` / `gfa sharp-bound` (unreleased): exact-arithmetic
+- `sharp_coefficient_bound` / `gfa sharp-bound` (0.8.0): exact-arithmetic
   maxima of rational weight-2, -3 and -4 functionals of a2..a4 over starlike,
   convex, bounded-turning and linear subordination classes with real algebraic
   B1..B3. Closed JSON envelope, exact replay of the attaining member, and

@@ -64,7 +64,7 @@ this gives the sharp bound for $|a_3|$. See the
 For other operations, see the [exact coefficient transforms](coefficient-transforms.md),
 [classes and extremals](classes.md) or [command and Python index](commands.md).
 
-## Functionals of a₂, a₃ and a₄ (unreleased)
+## Functionals of a₂, a₃ and a₄ (0.8.0)
 
 `list_sharp_functionals()` gives the named polynomials. For example, with
 the half-plane generator and the convex equation, compute the modulus of

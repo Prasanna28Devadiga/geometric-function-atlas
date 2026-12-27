@@ -11,11 +11,10 @@ prints a tour. Plot and image export commands write files. See the
 
 ## Which spelling should I use?
 
-Run `gfa radius --help`. If it lists `verify`, use the grouped commands in
-this checkout. The published **0.7.0** wheel from the installers uses the
-spellings in the **Published 0.7.0** column. For example, use
-`gfa verify-radius-certificate sine sigmoid` instead of
-`gfa radius verify sine sigmoid`. Both builds may report the same version.
+Run `gfa --version`. With **0.8.0**, use the grouped commands in the first
+column. For example, `gfa radius --help` lists `verify`, so you can run
+`gfa radius verify sine sigmoid`. With **0.7.0**, use the **Published 0.7.0**
+column instead: `gfa verify-radius-certificate sine sigmoid`.
 
 The grouped CLI still accepts the earlier names. For renamed commands it
 prints a notice on stderr without changing the result on stdout or the exit code. Direct
@@ -49,8 +48,7 @@ The command rejects decimal and scientific notation. A misspelled generator
 key can produce a spelling suggestion. See [generator examples](generators-and-coefficients.md)
 and [coefficient transforms](coefficient-transforms.md) for Python-only calculations.
 
-The two `sharp-` commands are **unreleased**. Check `gfa --help` for them;
-the published 0.7.0 wheel does not include them.
+The two `sharp-` commands require **0.8.0** or later.
 
 ```bash
 gfa sharp-functionals
