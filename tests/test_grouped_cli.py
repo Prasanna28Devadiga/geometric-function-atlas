@@ -46,6 +46,13 @@ def test_grouped_json_and_migration_notice(capsys, old, group, action, arguments
     assert f"gfa {group} {action}" in legacy.err
 
 
+def test_legacy_json_stays_parseable_without_stderr(monkeypatch, capsys):
+    with monkeypatch.context() as context:
+        context.setattr("sys.stderr", None)
+        assert main(["radii", "--source", "sine", "--target", "sigmoid", "--json"]) == 0
+    assert [row["direction"] for row in json.loads(capsys.readouterr().out)] == ["sine->sigmoid"]
+
+
 def test_direct_lookups_do_not_emit_migration_notices(capsys):
     assert main(["class", "sine", "--json"]) == 0
     detail = capsys.readouterr()
