@@ -18,6 +18,7 @@ import sympy as sp
 
 import geometric_function_atlas.sharp_functionals as engine
 from geometric_function_atlas import (
+    CorruptArtifactError,
     Generator,
     InvalidInputError,
     ResourceLimitError,
@@ -131,6 +132,9 @@ def test_honest_record_passes_every_required_check(convex_result) -> None:
         ({"zeta": 1 + R(1, 10**50)}, "witness_domain_exact"),
         ({"eta": 2}, "witness_domain_exact"),
         ({"eta": True}, "witness_domain_exact"),
+        # These compare equal to the cached witness's integer zero.
+        ({"eta": False}, "witness_domain_exact"),
+        ({"eta": 0.0}, "witness_domain_exact"),
         ({"c1": R(1, 2)}, "witness_value_exact"),
         ({"zeta": R(1, 2)}, "witness_value_exact"),
         ({"zeta": sp.sqrt(2) / 2}, "witness_value_exact"),
@@ -290,6 +294,26 @@ def test_expensive_claims_are_refused_before_algebra(
         sharp_coefficient_bound("sine", "a4", claimed=claimed)
 
 
+@pytest.mark.parametrize("text", ["(1+pi)**5", "(1+E)**5", "pi+E+pi+E+pi"])
+def test_symbolic_constants_are_bounded_before_expansion(
+    text: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def unreachable(_: str) -> None:
+        pytest.fail("an oversized constant reached the eager parser")
+
+    monkeypatch.setattr("geometric_function_atlas.algebraic.parse_exact_expression", unreachable)
+    with pytest.raises(ResourceLimitError):
+        sharp_coefficient_bound("sine", "a4", claimed=text)
+
+
+def test_replay_limits_symbolic_powers() -> None:
+    payload = sharp_coefficient_bound("sine", "a4", claimed="1").to_dict()
+    payload["claim"]["claimed"] = "(1+pi+E)**5"
+    with pytest.raises(CorruptArtifactError) as error:
+        validate_sharp_bound_payload(payload)
+    assert isinstance(error.value.__cause__, ResourceLimitError)
+
+
 def test_expensive_claims_given_as_sympy_objects_are_refused() -> None:
     with pytest.raises(ResourceLimitError):
         sharp_coefficient_bound("sine", "a4", claimed=sum(sp.sqrt(p) for p in (2, 3, 5, 7, 11, 13)))
@@ -362,6 +386,8 @@ def test_large_constants_get_a_valid_isolating_interval(text: str) -> None:
 @pytest.mark.parametrize(
     ("arguments", "code", "state"),
     [
+        (["sine", "--functional", "a4", "--claimed", "(1+pi)**5"], 5, "resource_limit"),
+        (["--phi-coefficients", "(1+E)**5,1,1", "--functional", "a4"], 5, "resource_limit"),
         (["sine", "--functional", "a4", "--claimed", SIX_RADICALS], 5, "resource_limit"),
         (["sine", "--functional", "a4", "--claimed", "(((9**64)**64)**64)**64"], 5, "resource_limit"),
         (["--phi-coefficients", f"{SIX_RADICALS},1,1", "--functional", "a4"], 5, "resource_limit"),

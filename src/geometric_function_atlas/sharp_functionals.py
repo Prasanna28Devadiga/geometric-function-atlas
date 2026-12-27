@@ -275,8 +275,10 @@ class SharpBoundResult:
         return _weight(self.terms[0][0])
 
     def _replayed(self) -> _Replay:
+        witness = self.extremal
         return _replay(
-            self.phi_coefficients, self.family, self.alpha, self.terms, self.maximum, self.extremal
+            self.phi_coefficients, self.family, self.alpha, self.terms, self.maximum,
+            witness.location, witness.direction, witness.unimodular, witness.eta,
         )
 
     @property
@@ -781,18 +783,23 @@ def _largest(
 # --- replay of a finished record ---------------------------------------------------
 
 
-@lru_cache(maxsize=256)
+# typed=True distinguishes only direct arguments. Keep eta outside the witness
+# so a cached integer 0 or 1 cannot validate a boolean or a float in its place.
+@lru_cache(maxsize=256, typed=True)
 def _replay(
     phi: tuple[sp.Expr, ...],
     family: str,
     alpha: sp.Rational | None,
     terms: tuple[tuple[str, sp.Rational], ...],
     maximum: RealAlgebraic,
-    witness: ExtremalWitness,
+    location: RealAlgebraic,
+    direction: RealAlgebraic,
+    unimodular: bool,
+    eta: int,
 ) -> _Replay:
     """Check the reported numbers against each other, using nothing else."""
 
-    domain = domain_failures(witness.location, witness.direction, witness.unimodular, witness.eta)
+    domain = domain_failures(location, direction, unimodular, eta)
     points, sampled = _sample(phi, family, alpha, terms)
     sample_ok = False
     if isolates_one_root(maximum):
@@ -802,19 +809,10 @@ def _replay(
     if domain or not isolates_one_root(maximum):
         # Outside the domain the formulas describe no Schwarz function.
         return _Replay(domain, None, False, "not replayable", False, points, observed, sample_ok)
-    exact = exact_member_value(
-        phi,
-        family,
-        alpha,
-        terms,
-        witness.location,
-        witness.direction,
-        witness.unimodular,
-        witness.eta,
-    )
+    exact = exact_member_value(phi, family, alpha, terms, location, direction, unimodular, eta)
     with mp.workdps(_WITNESS_DIGITS + 10):
-        zeta = _mpf(witness.direction)
-        if witness.unimodular:
+        zeta = _mpf(direction)
+        if unimodular:
             zeta = mp.mpc(zeta, mp.sqrt(1 - zeta**2))
         attained = abs(
             member_functional(
@@ -822,7 +820,7 @@ def _replay(
                 family,
                 alpha,
                 terms,
-                (_mpf(witness.location), zeta, int(witness.eta)),
+                (_mpf(location), zeta, eta),
                 modulus_squared=abs(zeta) ** 2,
                 number=lambda value: mp.mpmathify(sp.N(value, _WITNESS_DIGITS + 10)),
             )

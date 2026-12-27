@@ -64,6 +64,8 @@ def test_functional_listing(capsys: pytest.CaptureFixture[str]) -> None:
         (["sine", "--term", "a4"], 2, "invalid_input"),
         (["sine", "--term", "a4=1", "--term", "a3=1"], 2, "invalid_input"),
         (["sine", "--functional", "a4", "--claimed", "0.5"], 2, "invalid_input"),
+        (["sine", "--functional", "a4", "--claimed", "9**(64)"], 2, "invalid_input"),
+        (["--phi-coefficients", "9**(64),0,0", "--functional", "a4"], 2, "invalid_input"),
         (["sine", "--functional", "a4", "--family", "linear", "--alpha", "3"], 2, "invalid_input"),
         (["sine"], 2, "invalid_input"),
     ],

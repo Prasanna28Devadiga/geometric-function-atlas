@@ -30,12 +30,12 @@ MAX_REFINEMENT_BITS = 8_192
 # Bounds on a caller-supplied constant. The first four are checked on the text,
 # before parsing, because the parser evaluates powers and products eagerly.
 MAX_CONSTANT_LENGTH = 256
-MAX_CONSTANT_RADICALS = 4
+MAX_SYMBOLIC_ATOMS = 4
 MAX_CONSTANT_POWER = 64
-MAX_RADICAL_POWER = 4
+MAX_SYMBOLIC_POWER = 4
 # Bound on the degree that eliminating the radicals one by one can produce.
 MAX_CONSTANT_DEGREE = 8
-_CONSTANT_TOKEN = re.compile(r"[0-9]+|\*\*|[()]|sqrt|asin")
+_CONSTANT_TOKEN = re.compile(r"[0-9]+|\*\*|[()]|sqrt|asin|pi|E")
 
 Interval = tuple[Fraction, Fraction]
 
@@ -214,9 +214,11 @@ def _check_constant_text(text: str, label: str) -> None:
     if len(text) > MAX_CONSTANT_LENGTH:
         raise ResourceLimitError(f"{label} exceeds {MAX_CONSTANT_LENGTH} characters")
     tokens = _CONSTANT_TOKEN.findall(text)
-    if tokens.count("sqrt") + tokens.count("asin") > MAX_CONSTANT_RADICALS:
-        raise ResourceLimitError(f"{label} uses more than {MAX_CONSTANT_RADICALS} roots")
-    # Each group records (contains a root, largest accumulated power).
+    # Even unsupported constants such as pi can enter an eager expansion
+    # before we know whether the expression simplifies to an algebraic value.
+    if sum(token.isalpha() for token in tokens) > MAX_SYMBOLIC_ATOMS:
+        raise ResourceLimitError(f"{label} uses more than {MAX_SYMBOLIC_ATOMS} symbolic atoms")
+    # Each group records (contains a symbolic atom, largest accumulated power).
     groups = [(False, 1)]
     calls: list[bool] = []
     last = (False, 1)
@@ -229,15 +231,17 @@ def _check_constant_text(text: str, label: str) -> None:
         if token == ")":
             if not calls:
                 return
-            is_root = calls.pop()
-            radical, power = groups.pop()
-            last = (radical or is_root, power)
+            is_call = calls.pop()
+            symbolic, power = groups.pop()
+            last = (symbolic or is_call, power)
+        elif token in {"pi", "E"}:
+            last = (True, 1)
         elif token == "**":
             exponent = tokens[index + 1] if index + 1 < len(tokens) else ""
             if not exponent.isdigit():
                 return
             last = (last[0], last[1] * int(exponent))
-            if last[1] > (MAX_RADICAL_POWER if last[0] else MAX_CONSTANT_POWER):
+            if last[1] > (MAX_SYMBOLIC_POWER if last[0] else MAX_CONSTANT_POWER):
                 raise ResourceLimitError(f"{label} uses powers that are too large to expand")
         else:
             if before != "**":
