@@ -145,6 +145,27 @@ def _install(python: Path, archive: Path, cwd: Path) -> None:
     subprocess.run(command, cwd=cwd, check=True)
 
 
+def _check_grouped_cli(script: Path, cwd: Path) -> None:
+    def run(*args: str) -> subprocess.CompletedProcess[str]:
+        return subprocess.run(
+            [str(script), *args], cwd=cwd, check=True, capture_output=True,
+            encoding="utf-8", env={**os.environ, "PYTHONPATH": ""},
+        )
+
+    replay = run("radius", "verify", "sine", "sigmoid", "--json")
+    if replay.stderr or json.loads(replay.stdout)["certified"] is not True:
+        raise AssertionError("installed gfa radius verify did not certify sine -> sigmoid")
+    legacy = run("verify-radius-certificate", "sine", "sigmoid", "--json")
+    if legacy.stdout != replay.stdout or "gfa radius verify" not in legacy.stderr:
+        raise AssertionError("legacy radius replay changed JSON or omitted its migration notice")
+    classes = run("class", "list", "--json")
+    if classes.stderr or not any(row["key"] == "sine" for row in json.loads(classes.stdout)):
+        raise AssertionError("installed gfa class list did not return the sine class")
+    registry = run("registry", "papers", "--help")
+    if registry.stderr or "--snapshot" not in registry.stdout:
+        raise AssertionError("installed gfa registry papers is missing snapshot support")
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("wheel", type=Path)
@@ -178,6 +199,7 @@ def main(argv: list[str] | None = None) -> int:
         )
         if not version.stdout.startswith("geometric-function-atlas "):
             raise AssertionError(f"unexpected installed version: {version.stdout!r}")
+        _check_grouped_cli(script, neutral)
         counterexample = subprocess.run(
             [
                 str(script),

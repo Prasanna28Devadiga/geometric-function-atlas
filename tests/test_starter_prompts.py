@@ -32,8 +32,8 @@ EXPECTED_OUTPUT = {
     "gfa verify --coefficients=1/4 --property starlike --max-cost symbolic": (
         "PROVEN (exact proof)",
     ),
-    "gfa radii --source sine --target sigmoid": ("asin((E-1)/(E+1)) [paper_proved_exact]",),
-    "gfa verify-radius-certificate sine sigmoid": ("PROVEN: sine->sigmoid",),
+    "gfa radius list --source sine --target sigmoid": ("asin((E-1)/(E+1)) [paper_proved_exact]",),
+    "gfa radius verify sine sigmoid": ("PROVEN: sine->sigmoid",),
     "gfa radius sine sigmoid --json": ('"value_decimal": "0.48038', '"status": "skipped"'),
 }
 
@@ -60,6 +60,7 @@ def test_every_command_in_the_prompts_prints_what_the_page_says() -> None:
             text=True,
         )
         assert completed.returncode == 0, (command, completed.stderr)
+        assert completed.stderr == "", command
         for fragment in expected:
             assert fragment in completed.stdout, command
 
@@ -73,6 +74,17 @@ def test_each_prompt_works_without_the_surrounding_page() -> None:
         assert any(line.startswith("gfa ") for line in prompt.splitlines())
         for word in ("only", "output", "paste", "proof", "numerical"):
             assert word in prompt.lower(), prompt
+
+
+def test_radius_prompt_separates_replay_labels_from_proof_steps() -> None:
+    prompt = next(p for p in _prompts(PAGE) if "gfa radius verify" in p)
+    assert "reported labels" in prompt
+    assert "what the output establishes" in " ".join(prompt.split())
+    assert "0.7.0" in prompt and "verify-radius-certificate" in prompt
+    guide = " ".join(PAGE.read_text(encoding="utf-8").split(prompt)[1].split())
+    assert "PROVEN: sine->sigmoid" in guide
+    assert "assumes the composition and the angular estimate" in guide
+    assert "not every proof step is mechanically verified" in guide.lower()
 
 
 def test_readme_reuses_the_first_research_question() -> None:

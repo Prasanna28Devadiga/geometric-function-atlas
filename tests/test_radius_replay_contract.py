@@ -63,10 +63,11 @@ def test_cli_json_is_same_packaged_contract_for_each_lane():
     assert len(rows) == 19
     for row in rows:
         run = subprocess.run(
-            [sys.executable, "-m", "geometric_function_atlas", "verify-radius-certificate", row.source_class, row.target_class, "--json"],
+            [sys.executable, "-m", "geometric_function_atlas", "radius", "verify", row.source_class, row.target_class, "--json"],
             capture_output=True, text=True, check=False,
         )
         assert run.returncode == (0 if row.certificate else 4 if row.direction in {"crescent->exponential", "exponential->crescent"} else 3), (row.direction, run.stderr)
+        assert run.stderr == "", row.direction
         payload = json.loads(run.stdout)
         assert not list(validator.iter_errors(payload)), row.direction
         assert payload["direction"] == row.direction

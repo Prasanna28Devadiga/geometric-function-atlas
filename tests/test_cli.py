@@ -130,6 +130,24 @@ def test_plot_command_supports_advanced_supplied_coefficients(tmp_path) -> None:
     assert output.is_file()
 
 
+def test_help_leads_with_common_tasks_and_groups_the_rest() -> None:
+    completed = run_cli("--help")
+
+    assert completed.returncode == 0, completed.stderr
+    assert completed.stderr == ""
+    help_text = completed.stdout
+    assert "{walkthrough," not in help_text
+    first = [line.split()[0] for line in help_text.splitlines() if line.startswith("  ")]
+    assert first[:7] == [
+        "walkthrough", "coefficients", "fekete-szego", "radius", "verify",
+        "find-counterexample", "plot",
+    ]
+    for name in ("class", "registry", "proofs", "crypto-lab", "image-lab"):
+        assert name in help_text
+    for old in ("radius-recompute", "verify-radius-certificate", "class-check", "paper-facets"):
+        assert old not in help_text
+
+
 def test_version_command_is_an_installation_smoke_check() -> None:
     completed = run_cli("--version")
 
@@ -156,6 +174,8 @@ def test_walkthrough_is_a_concise_verified_first_run() -> None:
     assert "sine -> sigmoid" in completed.stdout
     assert "directed radius means" in completed.stdout
     assert "certificate: PROVEN" in completed.stdout
+    assert "assumes the composition and the angular estimate" in completed.stdout
+    assert "gfa radius verify sine sigmoid" in completed.stdout
     assert "does not establish novelty" in completed.stdout
     assert "schema_version:" not in completed.stdout
     assert "exact_expression_dag:" not in completed.stdout
@@ -227,7 +247,7 @@ def test_cli_json_argument_parse_failures_are_structured() -> None:
 
 
 def test_radii_command_lists_the_typed_snapshot() -> None:
-    completed = run_cli("radii", "--status", "audit_required", "--json")
+    completed = run_cli("radius", "list", "--status", "audit_required", "--json")
 
     assert completed.returncode == 0, completed.stderr
     payload = json.loads(completed.stdout)
@@ -246,21 +266,21 @@ def test_radius_command_preserves_direction_and_exact_value() -> None:
     assert payload["provenance_detail"]["crosswalk_commit"]
 
 
-def test_verify_radius_certificate_command_replays_the_exact_chain() -> None:
-    completed = run_cli(
-        "verify-radius-certificate", "sine", "sigmoid", "--json"
-    )
+def test_radius_verify_reports_bounded_chain_replay() -> None:
+    completed = run_cli("radius", "verify", "sine", "sigmoid", "--json")
 
     assert completed.returncode == 0, completed.stderr
     payload = json.loads(completed.stdout)
     assert payload["status"] == "proven"
     assert payload["certified"] is True
+    assert payload["global_containment_check"] == "bounded_chain_replayed"
     assert all(step["verified"] for step in payload["steps"])
 
 
 def test_verify_radius_certificate_command_uses_fail_closed_exit_codes() -> None:
     completed = run_cli(
-        "verify-radius-certificate",
+        "radius",
+        "verify",
         "sine",
         "sigmoid",
         "--candidate",
@@ -275,7 +295,7 @@ def test_verify_radius_certificate_command_uses_fail_closed_exit_codes() -> None
 
 
 def test_radius_recompute_reports_unavailable_replay_in_human_and_json_modes() -> None:
-    human = run_cli("radius-recompute", "exponential", "sine")
+    human = run_cli("radius", "recompute", "exponential", "sine")
 
     assert human.returncode == 3
     assert human.stdout == ""
@@ -284,7 +304,7 @@ def test_radius_recompute_reports_unavailable_replay_in_human_and_json_modes() -
     assert "certificate" in human.stderr
     assert "--json" in human.stderr
 
-    machine = run_cli("radius-recompute", "exponential", "sine", "--json")
+    machine = run_cli("radius", "recompute", "exponential", "sine", "--json")
 
     assert machine.returncode == 3
     assert machine.stderr == ""
@@ -297,9 +317,9 @@ def test_radius_recompute_reports_unavailable_replay_in_human_and_json_modes() -
 
 def test_sibling_radius_replay_commands_match_the_unavailable_semantics() -> None:
     for command in (
-        ("radius-audit", "exponential", "sine"),
-        ("radius-attainment", "exponential", "sine"),
-        ("verify-radius-certificate", "exponential", "sine"),
+        ("radius", "audit", "exponential", "sine"),
+        ("radius", "attainment", "exponential", "sine"),
+        ("radius", "verify", "exponential", "sine"),
     ):
         human = run_cli(*command)
 
@@ -311,9 +331,10 @@ def test_sibling_radius_replay_commands_match_the_unavailable_semantics() -> Non
         machine = run_cli(*command, "--json")
 
         assert machine.returncode == 3, command
+        assert machine.stderr == "", command
         payload = json.loads(machine.stdout)
         assert payload["status"] == "not_replayable", command
-        if command[0] == "radius-audit":
+        if command[1] == "audit":
             assert payload["evidence_status"] == "paper_proved_exact", command
             assert payload["certificate_replay"]["failure_state"] == "unsupported", command
         else:
@@ -322,14 +343,14 @@ def test_sibling_radius_replay_commands_match_the_unavailable_semantics() -> Non
 
 def test_radius_replay_cli_keeps_unavailable_mismatch_and_success_distinct() -> None:
     mismatch = run_cli(
-        "radius-recompute", "sine", "sigmoid", "--candidate", "asinh((E-1)/(E+1))"
+        "radius", "recompute", "sine", "sigmoid", "--candidate", "asinh((E-1)/(E+1))"
     )
 
     assert mismatch.returncode == 4
     assert "CANDIDATE MISMATCH" in mismatch.stderr
     assert "--json" in mismatch.stderr
 
-    proven = run_cli("radius-recompute", "sine", "sigmoid")
+    proven = run_cli("radius", "recompute", "sine", "sigmoid")
 
     assert proven.returncode == 0, proven.stderr
     assert "PROVEN: sine->sigmoid" in proven.stdout
@@ -367,7 +388,7 @@ def test_command_aliases_match_their_canonical_commands() -> None:
         ),
         (
             ("certify", "sine", "sigmoid", "--json"),
-            ("verify-radius-certificate", "sine", "sigmoid", "--json"),
+            ("radius", "verify", "sine", "sigmoid", "--json"),
         ),
     ]
     for alias_args, canonical_args in pairs:

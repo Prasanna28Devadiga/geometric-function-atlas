@@ -61,6 +61,12 @@ def main(argv: list[str] | None = None) -> int:
         ).stdout.strip()
         if not version.startswith("geometric-function-atlas "):
             raise AssertionError(f"unexpected installed version output: {version!r}")
+        lookup = subprocess.run(
+            [str(gfa), "radius", "list", "--source", "sine", "--target", "sigmoid", "--json"],
+            check=True, capture_output=True, encoding="utf-8", cwd=root, env=env,
+        )
+        if lookup.stderr or [row["direction"] for row in json.loads(lookup.stdout)] != ["sine->sigmoid"]:
+            raise AssertionError("installed gfa radius list did not return the requested direction")
         result = subprocess.run(
             [
                 str(gfa),

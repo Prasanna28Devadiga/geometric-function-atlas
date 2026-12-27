@@ -45,12 +45,13 @@ assert reconciliation()["total"] > 0
 assert verify_certificate("starlike__fekete_szego_mu1")["matched"] is True
 ```
 
-The corresponding commands are:
+The following commands inspect the bundled data. With the published 0.7.0
+wheel, use `gfa artifact-classes --json` instead of `gfa class catalog --json`.
 
 ```bash
 gfa artifact-snapshot info --json
 gfa artifact-snapshot verify --json
-gfa artifact-classes --json
+gfa class catalog --json
 gfa class starlike --json
 gfa expansion starlike --json
 gfa coefficient-bound starlike --json

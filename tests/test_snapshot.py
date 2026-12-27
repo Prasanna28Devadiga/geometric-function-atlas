@@ -252,9 +252,11 @@ def test_cli_snapshot_and_queries_use_the_same_read_only_backend(tmp_path: Path)
             text=True,
         )
 
-    info = run("snapshot", "info", str(database), "--manifest", str(manifest), "--json")
-    stats = run("stats", "--snapshot", str(database), "--manifest", str(manifest), "--json")
-    search = run("search", "Sine", "--snapshot", str(database), "--manifest", str(manifest), "--json")
+    options = ("--manifest", str(manifest), "--json")
+    info = run("registry", "snapshot", "info", str(database), *options)
+    stats = run("registry", "stats", "--snapshot", str(database), *options)
+    search = run("registry", "search", "Sine", "--snapshot", str(database), *options)
+    assert info.stderr == stats.stderr == search.stderr == ""
 
     assert info.returncode == 0, info.stderr
     assert json.loads(info.stdout)["dataset_version"] == "fixture-2026.08.11"

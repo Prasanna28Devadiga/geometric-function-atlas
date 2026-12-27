@@ -3,6 +3,46 @@
 Browse immutable directed-radius records, inspect provenance, recompute supported
 values, and replay or audit the evidence attached to a released row.
 
+## Command line
+
+Use `gfa radius SOURCE TARGET` for one stored record. The source comes first.
+The lookup skips verification. Use `gfa radius verify` to run the bundled
+checks for the same direction.
+
+If `gfa radius --help` lists only the lookup, use the published 0.7.0
+spellings: `radii` for `radius list`, `verify-radius-certificate` for
+`radius verify`, and a hyphen for the other actions, such as `radius-recompute`.
+The grouped CLI accepts these names, `verify-radius`, and `certify`. It prints
+the new spelling on stderr and leaves JSON on stdout. See the
+[command reference](commands.md#directed-inclusion-radii) for both spellings.
+
+```bash
+gfa radius sine sigmoid --json
+gfa radius verify sine sigmoid --json
+```
+
+For this pair, the human-readable replay reports `PROVEN: sine->sigmoid`.
+The JSON field `global_containment_check` says `bounded_chain_replayed`.
+The replay assumes the composition and the angular estimate. It checks
+the derivative and modulus identities symbolically, simplifies the remainder
+to $\sinh^2 b$ and tests the threshold numerically. It does not mechanically
+prove the full angular inequality or the entire written theorem.
+
+Other operations use the same `radius` prefix:
+
+```bash
+gfa radius list --source sine --target sigmoid
+gfa radius list --status audit_required --json
+gfa radius recompute sine sigmoid --dps 50 --json
+gfa radius attainment sine sigmoid --json
+gfa radius identify --value 'asin((E-1)/(E+1))' --json
+gfa radius audit sine sigmoid --json
+```
+
+`identify` searches the stored values. `audit` reports the available checks
+without changing the stored status. See the [result contract](../RESULT_CONTRACT.md#failure-states-and-cli-exit-codes)
+for the difference between a failed check and an unavailable certificate.
+
 ## Released radius data
 
 The released dataset covers **28 catalog keys**: 756 possible non-diagonal
@@ -50,7 +90,9 @@ non-diagonal questions, 557 are eligible closed-form-consistent questions.
 Twelve raw records remain `audit_required` consistency failures, or 11 in the
 canonical off-diagonal view. Neither count is a proof tally.
 
-## Look up a radius and check the certificate
+## Look up a radius and check the certificate in Python
+
+For this pair, `certified` refers to the bounded checks described above.
 
 ```python
 from geometric_function_atlas import (
@@ -75,18 +117,8 @@ assert audit_radius("sine", "sigmoid")["attainment_verified"] is True
 assert verify_radius_attainment("sine", "sigmoid").certified is True
 ```
 
-```bash
-gfa radii --status audit_required --json
-gfa radius sine sigmoid --json
-gfa radius-recompute sine sigmoid --json
-gfa radius-identify --value 'asin((E-1)/(E+1))' --json
-gfa radius-audit sine sigmoid --json
-gfa radius-attainment sine sigmoid --json
-gfa verify-radius-certificate sine sigmoid --json
-```
-
-The radius certificate replay checks the declared branch, containment,
-contact/attainment evidence, exact candidate, and bounded symbolic steps. The
+The replay compares the exact candidate with the stored value and runs the
+available checks under the stated branch and containment assumptions. The
 closed replay JSON contract is `schema/radius-replay.schema.json`, not the
 generic `result.schema.json`; see [the exact validator call](../RESULT_CONTRACT.md#failure-states-and-cli-exit-codes).
 Eight historical lanes report `global_containment_check: bounded_chain_replayed`

@@ -139,6 +139,8 @@ def test_linux_ci_exercises_default_published_wheel_and_walkthrough() -> None:
     assert "sh scripts/install.sh" in linux
     assert "geometric-function-atlas 0.7.0" in linux
     assert '"$gfa" walkthrough' in linux
+    assert '"$gfa" radius sine sigmoid --json' in linux
+    assert '"$gfa" class sine --json' in linux
 
 
 def test_windows_ci_exercises_published_wheel_and_walkthrough() -> None:
@@ -149,6 +151,8 @@ def test_windows_ci_exercises_published_wheel_and_walkthrough() -> None:
     assert "$env:UV_PYTHON_INSTALL_DIR" in windows
     assert "geometric-function-atlas 0.7.0" in windows
     assert "& $gfa walkthrough" in windows
+    assert "& $gfa radius sine sigmoid --json" in windows
+    assert "& $gfa class sine --json" in windows
 
 
 def test_ci_uses_only_free_public_standard_runners_without_persistent_storage() -> None:

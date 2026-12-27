@@ -4,6 +4,23 @@ All notable changes to Geometric Function Atlas are recorded here.
 
 ## Unreleased
 
+### A shorter path from a question to a result
+
+- Start with three worked examples in the README. The full Python API,
+  command catalogue, snapshot instructions and lab examples now live in
+  the reference documentation.
+- Run `gfa --help` to find common calculations first. Related commands now
+  share a heading: `gfa radius list` lists directed radii, `gfa class list`
+  lists classes, and `gfa registry papers` searches an installed snapshot.
+  Direct lookups such as `gfa radius sine sigmoid` still work.
+- Keep existing scripts. Old command names remain available, and migration
+  hints go to standard error so they do not change JSON on standard output.
+  Python imports are unchanged.
+- Use the four starter prompts to ask about a bound, check a counterexample,
+  compare a numerical screen with a proof, or look up an inclusion radius.
+  The radius example distinguishes the written proof from the steps the
+  software checks. A passing replay does not establish every analytic step.
+
 ## 0.7.0 — 2026-11-09
 
 ### Added

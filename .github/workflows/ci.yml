@@ -49,8 +49,10 @@ jobs:
       - run: uv run --frozen --extra build python -m build
       - run: uv run --frozen --extra build python -m twine check dist/*
       - run: uv run --frozen python scripts/check_distribution.py dist
-      - run: uv run --frozen python scripts/check_clean_install.py dist/geometric_function_atlas-*.whl
-      - run: uv run --frozen python scripts/check_uv_tool_install.py dist/geometric_function_atlas-*.whl --python 3.12
+      - name: Check the built wheel and grouped CLI in a clean environment
+        run: uv run --frozen python scripts/check_clean_install.py dist/geometric_function_atlas-*.whl
+      - name: Check the built wheel as a managed Python tool
+        run: uv run --frozen python scripts/check_uv_tool_install.py dist/geometric_function_atlas-*.whl --python 3.12
 
   linux-installer:
     name: Linux published installer smoke
@@ -71,6 +73,10 @@ jobs:
           gfa="$(uv tool dir --bin)/gfa"
           test "$("$gfa" --version)" = "geometric-function-atlas 0.7.0"
           "$gfa" walkthrough
+          radius=$("$gfa" radius sine sigmoid --json)
+          class=$("$gfa" class sine --json)
+          test "$(jq -r '.direction' <<< "$radius")" = 'sine->sigmoid'
+          test "$(jq -r '.canonical_inputs.class_key' <<< "$class")" = 'sine'
 
   windows-installer:
     name: Windows PowerShell installer smoke
@@ -93,3 +99,7 @@ jobs:
           if ((& $gfa --version) -ne "geometric-function-atlas 0.7.0") { throw "Unexpected gfa version" }
           & $gfa walkthrough
           if ($LASTEXITCODE -ne 0) { throw "Walkthrough failed" }
+          $radius = & $gfa radius sine sigmoid --json | ConvertFrom-Json
+          if ($LASTEXITCODE -ne 0 -or $radius.direction -ne "sine->sigmoid") { throw "Radius lookup failed" }
+          $detail = & $gfa class sine --json | ConvertFrom-Json
+          if ($LASTEXITCODE -ne 0 -or $detail.canonical_inputs.class_key -ne "sine") { throw "Class lookup failed" }

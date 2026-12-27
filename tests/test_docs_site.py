@@ -128,6 +128,7 @@ def test_getting_started_is_short_with_one_command_per_shell() -> None:
         "gfa coefficients",
         "gfa verify-counterexample",
         "gfa verify-radius-certificate",
+        "gfa radius verify",
         "gfa plot",
         "from geometric_function_atlas",
         "sine",
