@@ -1,7 +1,6 @@
 # Exact maxima for functionals of a₂, a₃, a₄
 
-**Unreleased.** Check that `gfa --help` lists `sharp-bound` before using these
-examples. The published 0.7.0 wheel does not include this solver.
+**Requires Atlas 0.8.0 or later.** Run `gfa --version` to check your installation.
 
 `sharp_coefficient_bound` computes a candidate maximum of the modulus of a
 coefficient functional over a subordination class. It can compare that value
