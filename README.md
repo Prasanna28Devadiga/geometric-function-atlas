@@ -9,7 +9,7 @@ on the unit disk. Run `gfa` locally or import `geometric_function_atlas` in Pyth
 ## Install
 
 **No Python required beforehand.** Choose the command for your system. The
-installer uses uv to set up Python and the published v0.7.0 wheel.
+installer uses uv to set up Python and the published v0.8.0 wheel.
 
 **macOS or Linux**
 
@@ -94,7 +94,7 @@ gfa radius list --source sine --target sigmoid
 gfa radius verify sine sigmoid
 ```
 
-With the published **0.7.0** wheel, use these spellings instead:
+If you still use **0.7.0**, use these spellings instead:
 
 ```bash
 gfa radii --source sine --target sigmoid
