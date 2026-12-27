@@ -6,7 +6,7 @@ find the sharp bound, then change the quantity you want to bound.
 ## Install
 
 Choose one installer. Both use uv to supply Python and install the
-published v0.7.0 wheel. You don't need Python beforehand.
+published v0.8.0 wheel. You don't need Python beforehand.
 
 On macOS or Linux, open a terminal:
 
